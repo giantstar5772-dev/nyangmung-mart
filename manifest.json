@@ -2,7 +2,7 @@
   "id": "./",
   "name": "NyangMung Mart Empire",
   "short_name": "NyangMung Mart",
-  "description": "Hire cute cat & dog part-timers and grow from a back-alley cart to a cosmic convenience store empire! A 100% offline idle game.",
+  "description": "Hire cute cat & dog part-timers, register your own pet as mascot, and grow from a back-alley cart to a cosmic convenience store empire! A 100% offline idle game.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "./index.html",
@@ -11,7 +11,10 @@
   "orientation": "portrait",
   "background_color": "#161b33",
   "theme_color": "#161b33",
-  "categories": ["games", "entertainment"],
+  "categories": [
+    "games",
+    "entertainment"
+  ],
   "icons": [
     {
       "src": "icon-192.png",

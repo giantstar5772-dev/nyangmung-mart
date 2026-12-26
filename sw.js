@@ -1,6 +1,6 @@
-/* NyangMung Mart Empire — offline-first service worker (v2.1.0)
+/* NyangMung Mart Empire — offline-first service worker (v3.0.0)
    캐시 우선 전략: 한 번 연 게임은 비행기 모드·오프라인에서도 그대로 실행된다. */
-const CACHE_NAME = 'nyangmung-global-v2.1.0';
+const CACHE_NAME = 'nyangmung-global-v3.0.0';
 const CORE_ASSETS = [
   './',
   './index.html',
