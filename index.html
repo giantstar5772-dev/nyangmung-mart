@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#171038">
-<meta name="description" content="냥멍 편의점 제국 v4.0 — 돈은 숫자가 아니라, 가게에 새 일·새 화면·새 손님이 생기는 것. 0원 오프라인 편의점 타이쿤.">
+<meta name="description" content="냥멍 편의점 제국 v4.1 — 돈은 숫자가 아니라, 가게에 새 일·새 화면·새 손님이 생기는 것. 정밀 일러스트 매대가 살아 움직이는 오프라인 편의점 타이쿤.">
 <title>냥멍 편의점 제국</title>
 <link rel="icon" href="thumb.jpg">
 <style>
@@ -337,7 +337,7 @@ small{font-size:.82em;}
 
 </style>
 </head>
-<body data-v="4.0">
+<body data-v="4.1">
 <div id="app">
 
   <!-- ── 상단 HUD: 숫자 4개 이내(보유 원 · 초당 수익 · 단계 · 설정 1개) ── -->
@@ -490,7 +490,7 @@ small{font-size:.82em;}
         <span data-i18n="resetLabel">처음부터 다시 시작</span>
         <button type="button" class="btn danger" id="resetBtn" data-i18n="resetBtn">초기화</button>
       </div>
-      <p class="muted small" id="verLine">냥멍 편의점 제국 v4.0 · 0원 오프라인 웹게임 · 서버 전송 없음</p>
+      <p class="muted small" id="verLine">냥멍 편의점 제국 v4.1 · 무료 오프라인 웹게임 · 서버 전송 없음</p>
     </div>
   </section>
 
@@ -799,7 +799,7 @@ const MAP_TILES = [
 
 
 /* ============================================================
-   냥멍 편의점 제국 v4.0 — KO / EN / JA 문자열
+   냥멍 편의점 제국 v4.1 — KO / EN / JA 문자열
    ============================================================ */
 const I18N = {
   ko: {
@@ -820,8 +820,8 @@ const I18N = {
     langLabel: '언어', soundLabel: '효과음', saveCodeLabel: '저장 코드 (기기 옮기기·백업)',
     exportBtn: '내보내기', importBtn: '불러오기', saveCodePh: 'NM4-...',
     resetLabel: '처음부터 다시 시작', resetBtn: '초기화',
-    verLine: '냥멍 편의점 제국 v4.0 · 0원 오프라인 웹게임 · 서버 전송 없음',
-    verLineOnline: '냥멍 편의점 제국 v4.0 · 무료 · 온라인 타이틀 전당 (점장님 승인제)',
+    verLine: '냥멍 편의점 제국 v4.1 · 0원 오프라인 웹게임 · 서버 전송 없음',
+    verLineOnline: '냥멍 편의점 제국 v4.1 · 무료 · 온라인 타이틀 전당 (점장님 승인제)',
 
     stageLv: 'Lv.{n}',
     affordable: '구매 가능!', lockedAt: '{stage}에서 해금', ownedN: '보유 {n}',
@@ -919,8 +919,8 @@ const I18N = {
     langLabel: 'Language', soundLabel: 'Sound', saveCodeLabel: 'Save code (backup / move device)',
     exportBtn: 'Export', importBtn: 'Import', saveCodePh: 'NM4-...',
     resetLabel: 'Start over', resetBtn: 'Reset',
-    verLine: 'NyangMung Mart Empire v4.0 · Free offline web game · Nothing sent to a server',
-    verLineOnline: 'NyangMung Mart Empire v4.0 · Free · Online Title Hall (manager-approved)',
+    verLine: 'NyangMung Mart Empire v4.1 · Free offline web game · Nothing sent to a server',
+    verLineOnline: 'NyangMung Mart Empire v4.1 · Free · Online Title Hall (manager-approved)',
 
     stageLv: 'Lv.{n}',
     affordable: 'Buy now!', lockedAt: 'Unlocks at {stage}', ownedN: 'Owned {n}',
@@ -1018,8 +1018,8 @@ const I18N = {
     langLabel: '言語', soundLabel: '効果音', saveCodeLabel: 'セーブコード（バックアップ・機種変更）',
     exportBtn: '書き出し', importBtn: '読み込み', saveCodePh: 'NM4-...',
     resetLabel: '最初からやり直す', resetBtn: 'リセット',
-    verLine: 'ニャンモン コンビニ帝国 v4.0 · 0円オフラインWebゲーム · サーバー送信なし',
-    verLineOnline: 'ニャンモン コンビニ帝国 v4.0 · 無料 · オンラインタイトル殿堂（店長承認制）',
+    verLine: 'ニャンモン コンビニ帝国 v4.1 · 0円オフラインWebゲーム · サーバー送信なし',
+    verLineOnline: 'ニャンモン コンビニ帝国 v4.1 · 無料 · オンラインタイトル殿堂（店長承認制）',
 
     stageLv: 'Lv.{n}',
     affordable: '買える！', lockedAt: '{stage}で解放', ownedN: '所持 {n}',
@@ -1108,6 +1108,760 @@ function t(k, vars){
   return str;
 }
 function Lt(obj){ return obj && typeof obj === 'object' ? (obj[lang] || obj.ko) : obj; }
+
+
+/* ============================================================
+   냥멍 편의점 제국 v4.1 — 매대 상품 일러스트 스프라이트
+   캔버스 벡터 일러스트(그라데이션·하이라이트·외곽선·라벨)를
+   128px 오프스크린 캔버스에 한 번 그려 캐시한 뒤 drawImage 로 사용.
+   kind:
+     0 삼각김밥(참치마요)   1 컵라면           2 아이스크림(3단 트위스트)
+     3 감자칩 봉지           4 도시락           5 황금괴
+     6 삼각김밥(전주비빔)   7 바나나우유       8 딸기우유
+     9 콜라 캔              10 사이다 캔       11 아이스커피
+     12 핫바                13 멜론빵         14 초코우유
+   ============================================================ */
+const FoodSprites = (function(){
+  const RES = 128;                 // 스프라이트 해상도(100 단위 디자인 → 128px)
+  const cache = {};
+  const OUT = 'rgba(48,27,62,.92)';
+  const FONT = 'Jua, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif';
+
+  /* ── 기본 유틸 ── */
+  function rr(c, x, y, w, h, r){
+    r = Math.min(r === undefined ? 6 : r, w/2, h/2);
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+  function el(c, x, y, rx, ry, rot){
+    c.beginPath();
+    c.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), rot || 0, 0, Math.PI * 2);
+  }
+  function lg(c, x0, y0, x1, y1, stops){
+    const g = c.createLinearGradient(x0, y0, x1, y1);
+    for (let i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
+    return g;
+  }
+  function rg(c, x0, y0, r0, x1, y1, r1, stops){
+    const g = c.createRadialGradient(x0, y0, r0, x1, y1, r1);
+    for (let i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
+    return g;
+  }
+  function fill(c, s){ c.fillStyle = s; c.fill(); }
+  function line(c, lw, s){ c.strokeStyle = s || OUT; c.lineWidth = lw === undefined ? 2.5 : lw; c.stroke(); }
+  function label(c, txt, x, y, size, color, weight, stroke){
+    c.save();
+    c.font = (weight || 900) + ' ' + size + 'px ' + FONT;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (stroke){ c.lineJoin = 'round'; c.lineWidth = size * 0.18; c.strokeStyle = stroke; c.strokeText(txt, x, y); }
+    c.fillStyle = color; c.fillText(txt, x, y);
+    c.restore();
+  }
+  function star4(c, x, y, r, alpha){
+    c.save(); c.globalAlpha = alpha === undefined ? 0.95 : alpha;
+    c.beginPath();
+    for (let i = 0; i < 8; i++){
+      const rad = (i % 2 === 0) ? r : r * 0.34;
+      const a = -Math.PI/2 + i * Math.PI/4;
+      const px = x + Math.cos(a) * rad, py = y + Math.sin(a) * rad;
+      if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.closePath(); c.fillStyle = '#fffbe0'; c.fill();
+    c.restore();
+  }
+  function shadow(c, cx, cy, rx, ry){
+    el(c, cx, cy, rx, ry); fill(c, 'rgba(44,22,52,.18)');
+  }
+
+  /* ════════════════════════════════════════════
+     0 / 6. 삼각김밥 (참치마요 / 전주비빔)
+     ════════════════════════════════════════════ */
+  function triPath(c){
+    c.beginPath();
+    c.moveTo(50, 10);
+    c.quadraticCurveTo(56.5, 10, 61, 18.5);
+    c.lineTo(88.5, 70);
+    c.quadraticCurveTo(93.5, 82, 81, 84.5);
+    c.lineTo(19, 84.5);
+    c.quadraticCurveTo(6.5, 82, 11.5, 70);
+    c.lineTo(39, 18.5);
+    c.quadraticCurveTo(43.5, 10, 50, 10);
+    c.closePath();
+  }
+  function onigiri(c, bibim){
+    shadow(c, 50, 88, 30, 4.2);
+    // 양옆으로 삐져나온 하얀 밥알
+    const grains = [[21,56,-0.95],[17,63,-0.75],[21,70,-1.0],[79,56,0.95],[83,63,0.75],[79,70,1.0],[25,41,-1.1],[75,41,1.1]];
+    for (let i = 0; i < grains.length; i++){
+      const g = grains[i];
+      c.save(); c.translate(g[0], g[1]); c.rotate(g[2]);
+      el(c, 0, 0, 5.6, 3.5); fill(c, '#fffef8');
+      c.strokeStyle = 'rgba(130,105,80,.42)'; c.lineWidth = 1.2; c.stroke();
+      c.restore();
+    }
+    // 밥 몸통
+    triPath(c);
+    fill(c, lg(c, 26, 10, 74, 84, [[0,'#ffffff'],[0.55,'#fffaf0'],[1,'#ecdfc8']]));
+    c.save(); triPath(c); c.clip();
+    // 왼쪽 밥알 결 그늘
+    c.fillStyle = 'rgba(190,165,130,.20)'; c.fillRect(44, 8, 40, 80);
+    // 참깨
+    const ses = [[39,37,2.4,1.5,-0.5],[58,32,2.2,1.4,0.4],[63,43,2.4,1.5,0.7],[45,28,2.0,1.3,-0.3],[33,46,2.1,1.4,0.2]];
+    ses.forEach(function(s){ el(c, s[0], s[1], s[2], s[3], s[4]); fill(c, '#e3cfa6'); });
+    if (bibim){ // 비빔 양념 콕콕
+      const fle = [[42,42],[57,39],[49,35],[35,50],[65,49],[54,27]];
+      fle.forEach(function(f, i){ el(c, f[0], f[1], 1.9, 1.6, 0); fill(c, i % 2 ? '#e5563c' : '#5aa84a'); });
+    }
+    c.restore();
+    // 김 (질감 있는 짙은 녹색)
+    c.save();
+    rr(c, 26, 57, 48, 28, 4.5); c.clip();
+    c.fillStyle = lg(c, 26, 57, 74, 85, [[0,'#31453a'],[0.45,'#1f2e24'],[1,'#121b15']]);
+    c.fillRect(24, 55, 52, 32);
+    c.strokeStyle = 'rgba(120,165,130,.22)'; c.lineWidth = 1.1;
+    for (let i = 0; i < 6; i++){ c.beginPath(); c.moveTo(24 + i*9, 55); c.lineTo(28 + i*9, 87); c.stroke(); }
+    c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 1;
+    for (let i = 0; i < 4; i++){ c.beginPath(); c.moveTo(24, 62 + i*7); c.lineTo(78, 60 + i*7); c.stroke(); }
+    c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(26, 57, 48, 2.2);
+    c.restore();
+    rr(c, 26, 57, 48, 28, 4.5); line(c, 2.3);
+    // 띠지 (참치마요=주황 / 전주비빔=빨강)
+    const band = bibim
+      ? lg(c, 0, 45, 0, 63, [[0,'#ff6a5c'],[1,'#d8243a']])
+      : lg(c, 0, 45, 0, 63, [[0,'#ffb054'],[1,'#f06a1c']]);
+    rr(c, 15.5, 45.5, 69, 17, 5); fill(c, band); line(c, 2.4);
+    c.strokeStyle = 'rgba(255,255,255,.88)'; c.lineWidth = 1.1;
+    c.beginPath(); c.moveTo(20, 48.8); c.lineTo(80, 48.8); c.moveTo(20, 59.3); c.lineTo(80, 59.3); c.stroke();
+    if (bibim){
+      el(c, 21.5, 54, 2.4, 2.4); fill(c, '#ffe066');
+      label(c, '전주비빔', 51.5, 54.3, 11.4, '#ffffff');
+    } else {
+      el(c, 21.5, 54, 2.4, 2.4); fill(c, '#ffe066');
+      label(c, '참치마요', 51.5, 54.3, 11.4, '#ffffff');
+    }
+    // 비닐 포장 하이라이트
+    c.save(); triPath(c); c.clip();
+    c.globalAlpha = 0.34; c.fillStyle = '#ffffff';
+    c.beginPath(); c.moveTo(37, 8); c.lineTo(47, 8); c.lineTo(28, 62); c.lineTo(18, 62); c.closePath(); c.fill();
+    c.globalAlpha = 0.16;
+    c.beginPath(); c.moveTo(47, 8); c.lineTo(51, 8); c.lineTo(32, 62); c.lineTo(28, 62); c.closePath(); c.fill();
+    c.restore();
+    // 외곽선
+    triPath(c); line(c, 2.7);
+    // 반짝
+    star4(c, 73, 24, 5.2, 0.95);
+    star4(c, 29, 32, 2.6, 0.8);
+  }
+
+  /* ════════════════════════════════════════════
+     1. 컵라면
+     ════════════════════════════════════════════ */
+  function cupBodyPath(c){
+    c.beginPath();
+    c.moveTo(23, 30);
+    c.quadraticCurveTo(23, 26.5, 26.5, 26.5);
+    c.lineTo(73.5, 26.5);
+    c.quadraticCurveTo(77, 26.5, 77, 30);
+    c.lineTo(69.5, 82);
+    c.quadraticCurveTo(68.5, 88.5, 62, 88.5);
+    c.lineTo(38, 88.5);
+    c.quadraticCurveTo(31.5, 88.5, 30.5, 82);
+    c.closePath();
+  }
+  function ramen(c){
+    shadow(c, 50, 89, 26, 4.4);
+    // 컵 몸통
+    cupBodyPath(c);
+    fill(c, lg(c, 24, 26, 76, 88, [[0,'#ff9d5c'],[0.45,'#f2552f'],[1,'#c52220']]));
+    c.save(); cupBodyPath(c); c.clip();
+    c.fillStyle = 'rgba(110,10,22,.24)'; c.fillRect(64, 24, 16, 68);
+    c.fillStyle = 'rgba(255,255,255,.30)'; rr(c, 29.5, 32, 6, 50, 3); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.14)'; rr(c, 37.5, 32, 3, 50, 1.5); c.fill();
+    // 라벨 띠
+    c.fillStyle = lg(c, 0, 49, 0, 67, [[0,'#fffbe9'],[1,'#ffe4b0']]); c.fillRect(18, 49, 64, 18);
+    c.fillStyle = '#e2332a'; c.fillRect(18, 49, 64, 1.7); c.fillRect(18, 65.3, 64, 1.7);
+    // 작은 냄비 아이콘
+    c.restore();
+    cupBodyPath(c); line(c, 2.7);
+    label(c, '컵라면', 50, 57.6, 11.6, '#d4261f');
+    // 위쪽 김·면발 그릇 (뒤)
+    el(c, 50, 28, 29.5, 9.4); fill(c, lg(c, 0, 18, 0, 38, [[0,'#fffaf0'],[1,'#f1dab9']])); line(c, 2.5);
+    el(c, 50, 28, 24.6, 6.6); fill(c, lg(c, 0, 21, 0, 35, [[0,'#7c1414'],[1,'#b82a1c']]));
+    // 국물 표면
+    c.save(); el(c, 50, 29.4, 22, 5.4); c.clip();
+    c.fillStyle = lg(c, 0, 24, 0, 35, [[0,'#d83e20'],[1,'#8e1212']]); c.fillRect(24, 22, 52, 16);
+    // 면발 (국물 속)
+    c.strokeStyle = '#ffd84a'; c.lineWidth = 2.2; c.lineCap = 'round';
+    for (let k = 0; k < 4; k++){
+      c.beginPath(); c.moveTo(31 + k*9, 31.5); c.quadraticCurveTo(35 + k*9, 25.5, 39 + k*9, 31); c.stroke();
+    }
+    // 파
+    c.fillStyle = '#7ad66f'; rr(c, 37, 27, 4, 2.2, 1); c.fill(); rr(c, 56, 28.4, 4, 2.2, 1); c.fill(); rr(c, 49, 31, 3.4, 2, 1); c.fill();
+    c.fillStyle = '#ff5a4a'; rr(c, 44, 28, 2.4, 2, 1); c.fill();
+    c.restore();
+    // 살짝 젖힌 뚜껑 (포일): 컵 오른쪽에서 위로 말려 올라간 은박 뚜껑
+    c.save(); c.translate(73, 24); c.rotate(-0.78);
+    rr(c, -4, -11, 30, 22, 7);
+    fill(c, lg(c, -4, -11, 26, 11, [[0,'#f4f7ff'],[0.45,'#cfd8e8'],[1,'#9aa7bf']])); line(c, 2.3);
+    c.fillStyle = '#e23a2a'; c.beginPath(); c.moveTo(-4, -11 + 7); c.lineTo(-4, -4); c.lineTo(-4, 4); c.lineTo(-4, 11 - 7); c.quadraticCurveTo(0, 11, 3, 9); c.lineTo(3, -9); c.quadraticCurveTo(0, -11, -4, -11 + 7); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.75)'; rr(c, 6, -8, 16, 3, 1.5); c.fill();
+    c.restore();
+    // 들어올린 노란 면발 (고리 모양으로 말린 면 가닥)
+    c.save(); c.lineCap = 'round';
+    const strands = [
+      [[40,31],[33,25],[45,22],[39,15],[34,9],[45,7],[45,13],[45,16],[41,18],[41,14]],
+      [[49,31],[44,24],[55,21],[50,13],[47,7],[57,8],[55,14]],
+      [[57,30],[60,25],[64,23],[61,18]]
+    ];
+    strands.forEach(function(p){
+      [['rgba(120,68,0,.6)', 4.4], ['#ffe066', 2.5]].forEach(function(st){
+        c.strokeStyle = st[0]; c.lineWidth = st[1];
+        c.beginPath(); c.moveTo(p[0][0], p[0][1]);
+        for (let i = 1; i + 2 < p.length; i += 3) c.bezierCurveTo(p[i][0], p[i][1], p[i+1][0], p[i+1][1], p[i+2][0], p[i+2][1]);
+        c.stroke();
+      });
+    });
+    // 파 한 조각
+    c.fillStyle = '#7ad66f'; rr(c, 38, 7, 4.2, 2.4, 1.1); c.fill(); c.strokeStyle = 'rgba(40,90,40,.5)'; c.lineWidth = 0.8; c.stroke();
+    c.restore();
+    // 컵 하이라이트·반짝
+    star4(c, 27, 42, 3.2, 0.85);
+    el(c, 42, 70, 4, 1.6, -0.2); fill(c, 'rgba(255,255,255,.25)');
+  }
+
+  /* ════════════════════════════════════════════
+     2. 아이스크림 (와플콘 + 3단 트위스트)
+     ════════════════════════════════════════════ */
+  function conePath(c){
+    c.beginPath();
+    c.moveTo(27, 50);
+    c.lineTo(73, 50);
+    c.lineTo(54.5, 92);
+    c.quadraticCurveTo(51.5, 97, 47.5, 92);
+    c.closePath();
+  }
+  function swirl(c, cx, cy, rx, ry, c1, c2, crease){
+    c.beginPath();
+    c.moveTo(cx - rx, cy);
+    c.bezierCurveTo(cx - rx, cy - ry*0.95, cx - rx*0.45, cy - ry*1.2, cx, cy - ry*1.05);
+    c.bezierCurveTo(cx + rx*0.5, cy - ry*1.22, cx + rx, cy - ry*0.9, cx + rx, cy);
+    c.bezierCurveTo(cx + rx, cy + ry*1.02, cx + rx*0.55, cy + ry*1.24, cx, cy + ry*1.12);
+    c.bezierCurveTo(cx - rx*0.55, cy + ry*1.24, cx - rx, cy + ry*1.02, cx - rx, cy);
+    c.closePath();
+    fill(c, lg(c, cx - rx, cy - ry, cx + rx, cy + ry, [[0, c1],[1, c2]]));
+    // 소용돌이 주름
+    c.save(); c.globalAlpha = 0.28; c.strokeStyle = crease || '#7a4a2a'; c.lineWidth = 1.5; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(cx - rx*0.62, cy + ry*0.25); c.quadraticCurveTo(cx, cy + ry*0.78, cx + rx*0.68, cy + ry*0.08); c.stroke();
+    c.restore();
+    // 하이라이트
+    c.save(); c.globalAlpha = 0.7; c.strokeStyle = '#ffffff'; c.lineWidth = 2.3; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(cx - rx*0.62, cy - ry*0.24); c.quadraticCurveTo(cx - rx*0.42, cy - ry*0.76, cx - rx*0.02, cy - ry*0.8); c.stroke();
+    c.restore();
+    line(c, 2.5);
+  }
+  function icecream(c){
+    shadow(c, 50, 92, 17, 3.4);
+    // 와플 콘
+    conePath(c);
+    fill(c, lg(c, 28, 50, 72, 94, [[0,'#f6c77a'],[1,'#c47e36']]));
+    c.save(); conePath(c); c.clip();
+    c.strokeStyle = 'rgba(146,82,28,.78)'; c.lineWidth = 1.7;
+    for (let i = -5; i <= 9; i++){
+      c.beginPath(); c.moveTo(22 + i*9, 44); c.lineTo(34 + i*9, 98); c.stroke();
+      c.beginPath(); c.moveTo(78 - i*9, 44); c.lineTo(66 - i*9, 98); c.stroke();
+    }
+    c.fillStyle = 'rgba(255,255,255,.16)'; c.beginPath(); c.moveTo(30, 52); c.lineTo(38, 52); c.lineTo(50, 88); c.lineTo(44, 88); c.closePath(); c.fill();
+    c.restore();
+    conePath(c); line(c, 2.5);
+    // 콘 윗밴드
+    rr(c, 24.5, 46.5, 51, 8, 4); fill(c, lg(c, 0, 46, 0, 55, [[0,'#f0b565'],[1,'#c98038']])); line(c, 2.4);
+    // 3단 소프트크림 (바닐라→딸기→초코)
+    swirl(c, 50, 46.5, 25, 11.5, '#fffbe6', '#f3d590', '#a3712c');
+    swirl(c, 50, 33.5, 19.5, 10.5, '#ffe0ec', '#ff8db6', '#b8506f');
+    swirl(c, 50, 21, 13.8, 9.5, '#b47c52', '#68391f', '#3a1c0c');
+    // 초코 시럽 드립 (딸기 단 위로)
+    c.save(); c.fillStyle = '#5a2e18';
+    [[39,38,2.6,5.2,-0.15],[59,36.5,2.4,5.8,0.1],[49.5,39.5,2.2,4.2,0]].forEach(function(d){
+      el(c, d[0], d[1], d[2], d[3], d[4]); c.fill();
+    });
+    c.restore();
+    // 스프링클
+    const spr = [[36,47,-0.5,'#ffd54a'],[44,51,0.5,'#6fd3ff'],[57,49,-0.3,'#ff6fa5'],[64,45,0.6,'#7be37b'],[43,29,0.4,'#ffd54a'],[56,27,-0.5,'#6fd3ff'],[49,24,0.2,'#ff6fa5']];
+    spr.forEach(function(s){
+      c.save(); c.translate(s[0], s[1]); c.rotate(s[2]);
+      rr(c, -2.6, -1.1, 5.2, 2.2, 1.1); fill(c, s[3]); c.restore();
+    });
+    // 체리
+    c.save(); c.strokeStyle = '#3f8a3f'; c.lineWidth = 2.3; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(50.5, 7); c.quadraticCurveTo(52, 1.5, 58, 2); c.stroke(); c.restore();
+    el(c, 50, 9.6, 5.7, 5.7); fill(c, rg(c, 48, 7.4, 0.6, 50, 9.6, 6.4, [[0,'#ff96a4'],[0.55,'#f0304e'],[1,'#bf1636']])); line(c, 2.1);
+    el(c, 48, 7.6, 1.7, 1.2, -0.4); fill(c, 'rgba(255,255,255,.85)');
+    // 반짝
+    star4(c, 74, 20, 4.6, 0.9);
+    star4(c, 25, 34, 2.4, 0.8);
+  }
+
+  /* ════════════════════════════════════════════
+     3. 감자칩 봉지 (과자 매대)
+     ════════════════════════════════════════════ */
+  function bagPath(c){
+    c.beginPath();
+    c.moveTo(20, 14);
+    c.lineTo(80, 14);
+    c.quadraticCurveTo(86, 15, 85, 23);
+    c.quadraticCurveTo(89, 50, 85, 77);
+    c.quadraticCurveTo(86, 85, 80, 86);
+    c.lineTo(20, 86);
+    c.quadraticCurveTo(14, 85, 15, 77);
+    c.quadraticCurveTo(11, 50, 15, 23);
+    c.quadraticCurveTo(14, 15, 20, 14);
+    c.closePath();
+  }
+  function chip(c, x, y, rx, ry, rot){
+    c.save(); c.translate(x, y); c.rotate(rot || 0);
+    el(c, 0, 0, rx, ry); fill(c, rg(c, -rx*0.3, -ry*0.4, 1, 0, 0, rx*1.25, [[0,'#fff3b0'],[0.6,'#ffd04a'],[1,'#e09a1c']]));
+    c.strokeStyle = 'rgba(140,80,10,.85)'; c.lineWidth = 1.6; c.stroke();
+    // 물결 감자칩 결
+    c.strokeStyle = 'rgba(180,110,20,.55)'; c.lineWidth = 1.1;
+    c.beginPath(); c.moveTo(-rx*0.6, -ry*0.1); c.quadraticCurveTo(0, ry*0.35, rx*0.6, -ry*0.15); c.stroke();
+    c.beginPath(); c.moveTo(-rx*0.5, ry*0.35); c.quadraticCurveTo(0, ry*0.7, rx*0.55, ry*0.3); c.stroke();
+    c.restore();
+  }
+  function snack(c){
+    shadow(c, 50, 90, 27, 3.4);
+    bagPath(c);
+    fill(c, lg(c, 18, 14, 82, 86, [[0,'#fff08a'],[0.45,'#ffcf38'],[1,'#f09a12']]));
+    c.save(); bagPath(c); c.clip();
+    // 초록 사선 밴드
+    c.fillStyle = 'rgba(64,186,108,.88)';
+    c.beginPath(); c.moveTo(8, 62); c.lineTo(92, 44); c.lineTo(92, 56); c.lineTo(8, 74); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.35)';
+    c.beginPath(); c.moveTo(8, 60); c.lineTo(92, 42); c.lineTo(92, 44.5); c.lineTo(8, 62.5); c.closePath(); c.fill();
+    // 흰 로고 패널
+    c.save(); c.translate(50, 31); c.rotate(-0.07);
+    rr(c, -28, -11, 56, 22, 8); fill(c, '#fffdf4'); c.strokeStyle = 'rgba(130,75,15,.55)'; c.lineWidth = 2; c.stroke();
+    label(c, '감자칩', 0, 0.8, 13, '#e2461c');
+    c.restore();
+    // 감자칩 조각들
+    chip(c, 33, 67, 12.5, 7.8, -0.42);
+    chip(c, 52, 70, 13.5, 8.6, 0.12);
+    chip(c, 69, 64, 11.5, 7.6, 0.5);
+    // 파슬리
+    c.fillStyle = '#4fae4f'; el(c, 44, 60, 2.2, 1.4, 0.4); c.fill(); el(c, 61, 58, 2.2, 1.4, -0.3); c.fill();
+    // 비닐 광택
+    c.globalAlpha = 0.32; c.fillStyle = '#ffffff';
+    c.beginPath(); c.moveTo(23, 15); c.lineTo(34, 15); c.lineTo(25, 85); c.lineTo(18, 85); c.closePath(); c.fill();
+    c.globalAlpha = 0.16;
+    c.beginPath(); c.moveTo(39, 15); c.lineTo(43, 15); c.lineTo(34, 85); c.lineTo(30, 85); c.closePath(); c.fill();
+    c.restore();
+    // 위·아래 봉지 씰
+    rr(c, 17, 7.5, 66, 8.5, 3); fill(c, lg(c, 0, 7, 0, 16, [[0,'#fff4ad'],[1,'#ffe070']])); line(c, 2.3);
+    c.strokeStyle = 'rgba(150,92,14,.42)'; c.lineWidth = 1;
+    for (let i = 0; i < 11; i++){ c.beginPath(); c.moveTo(21.5 + i*5.8, 9.2); c.lineTo(21.5 + i*5.8, 14.2); c.stroke(); }
+    rr(c, 17, 84, 66, 8.5, 3); fill(c, lg(c, 0, 84, 0, 93, [[0,'#ffd24a'],[1,'#f0a31c']])); line(c, 2.3);
+    for (let i = 0; i < 11; i++){ c.beginPath(); c.moveTo(21.5 + i*5.8, 85.8); c.lineTo(21.5 + i*5.8, 90.8); c.stroke(); }
+    bagPath(c); line(c, 2.7);
+    star4(c, 74, 21, 4.4, 0.95);
+    star4(c, 24, 42, 2.6, 0.8);
+  }
+
+  /* ════════════════════════════════════════════
+     4. 도시락
+     ════════════════════════════════════════════ */
+  function bento(c){
+    shadow(c, 50, 84, 39, 4);
+    // 검은 트레이
+    rr(c, 7, 27, 86, 56, 10); fill(c, lg(c, 0, 27, 0, 83, [[0,'#4d436b'],[1,'#241d3c']]));
+    rr(c, 11, 31, 78, 48, 6); fill(c, '#fff9ec');
+    c.save(); rr(c, 11, 31, 78, 48, 6); c.clip();
+    // 왼쪽: 흰밥
+    c.fillStyle = lg(c, 12, 31, 44, 79, [[0,'#ffffff'],[1,'#ece2ce']]); c.fillRect(11, 31, 34, 48);
+    // 참깨
+    [[18,38],[26,42],[33,37],[22,58],[36,62],[30,70]].forEach(function(s){ el(c, s[0], s[1], 1.6, 1.1, 0.4); fill(c, '#8f8168'); });
+    // 우메보시
+    el(c, 28, 55, 5.2, 5.2); fill(c, rg(c, 26.4, 53.4, 0.5, 28, 55, 6, [[0,'#ff8a96'],[1,'#d4263f']]));
+    el(c, 26.5, 53.5, 1.5, 1.1, -0.4); fill(c, 'rgba(255,255,255,.7)');
+    // 구분선
+    c.fillStyle = 'rgba(120,95,70,.35)'; c.fillRect(45, 31, 2, 48);
+    // 오른쪽 위: 계란후라이
+    c.fillStyle = '#fffdf6'; el(c, 58, 43, 13, 9.5, -0.15); c.fill(); c.strokeStyle = 'rgba(160,130,90,.45)'; c.lineWidth = 1.4; c.stroke();
+    el(c, 58, 42.5, 5.2, 5.2); fill(c, rg(c, 56.4, 40.8, 0.5, 58, 42.5, 5.6, [[0,'#ffe97a'],[0.6,'#ffc21e'],[1,'#f08a00']]));
+    el(c, 56.4, 41, 1.5, 1.1, -0.4); fill(c, 'rgba(255,255,255,.75)');
+    // 오른쪽 아래: 소시지·김치 볶음
+    [[53,62,-0.35],[62,65,-0.35],[71,62,-0.35],[58,70,-0.3],[68,71,-0.3]].forEach(function(s, i){
+      c.save(); c.translate(s[0], s[1]); c.rotate(s[2]);
+      rr(c, -5.2, -2.6, 10.4, 5.2, 2.4); fill(c, i % 2 ? '#ff7a3d' : '#e8422e'); c.strokeStyle = 'rgba(110,30,20,.45)'; c.lineWidth = 1; c.stroke(); c.restore();
+    });
+    // 브로콜리
+    [[79,42],[83,47],[76,47]].forEach(function(b){ el(c, b[0], b[1], 4.4, 4.2); fill(c, '#58b85c'); });
+    el(c, 79, 43, 1.6, 1.2, 0); fill(c, '#86dd86');
+    // 노란 단무지
+    c.save(); c.translate(50, 46); c.rotate(0.5); rr(c, -2.4, -4, 4.8, 8, 1.6); fill(c, '#ffe066'); c.strokeStyle='rgba(150,110,10,.5)'; c.lineWidth=1; c.stroke(); c.restore();
+    // 투명 뚜껑 반사
+    c.globalAlpha = 0.30; c.fillStyle = '#ffffff';
+    c.beginPath(); c.moveTo(14, 29); c.lineTo(33, 29); c.lineTo(17, 81); c.lineTo(8, 81); c.closePath(); c.fill();
+    c.globalAlpha = 0.14;
+    c.beginPath(); c.moveTo(39, 29); c.lineTo(44, 29); c.lineTo(28, 81); c.lineTo(23, 81); c.closePath(); c.fill();
+    c.restore();
+    rr(c, 11, 31, 78, 48, 6); c.strokeStyle = 'rgba(90,70,60,.35)'; c.lineWidth = 1.6; c.stroke();
+    rr(c, 7, 27, 86, 56, 10); line(c, 2.7);
+    // 도시락 스티커
+    c.save(); c.translate(69, 76); c.rotate(-0.08);
+    rr(c, -12.5, -5.5, 25, 11, 3); fill(c, '#fffdf6'); c.strokeStyle = 'rgba(120,80,60,.5)'; c.lineWidth = 1.2; c.stroke();
+    label(c, '도시락', 0, 0.6, 7.6, '#e0442a');
+    c.restore();
+    star4(c, 16, 22, 4.2, 0.9);
+  }
+
+  /* ════════════════════════════════════════════
+     5. 황금괴 (황금 진열대)
+     ════════════════════════════════════════════ */
+  function gold(c){
+    shadow(c, 50, 86, 34, 4.2);
+    // 윗면
+    c.beginPath(); c.moveTo(24, 30); c.lineTo(76, 30); c.lineTo(88, 50); c.lineTo(12, 50); c.closePath();
+    fill(c, lg(c, 0, 30, 0, 50, [[0,'#fffbd6'],[1,'#ffe27a']])); line(c, 2.5, 'rgba(112,66,0,.95)');
+    // 앞면
+    c.beginPath(); c.moveTo(12, 50); c.lineTo(88, 50); c.lineTo(80, 82); c.quadraticCurveTo(78.5, 86, 72, 86); c.lineTo(28, 86); c.quadraticCurveTo(21.5, 86, 20, 82); c.closePath();
+    fill(c, lg(c, 0, 50, 0, 86, [[0,'#fff0a0'],[0.45,'#ffd040'],[1,'#c98600']])); line(c, 2.5, 'rgba(112,66,0,.95)');
+    // 베벨 하이라이트
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2.2; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(17, 54); c.lineTo(83, 54); c.stroke();
+    c.strokeStyle = 'rgba(130,78,0,.35)'; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(17, 62); c.lineTo(83, 62); c.stroke();
+    // 광택 사선
+    c.save(); c.beginPath(); c.moveTo(12, 50); c.lineTo(88, 50); c.lineTo(80, 82); c.quadraticCurveTo(78.5, 86, 72, 86); c.lineTo(28, 86); c.quadraticCurveTo(21.5, 86, 20, 82); c.closePath(); c.clip();
+    c.globalAlpha = 0.32; c.fillStyle = '#fff';
+    c.beginPath(); c.moveTo(30, 46); c.lineTo(44, 46); c.lineTo(34, 88); c.lineTo(21, 88); c.closePath(); c.fill();
+    c.restore();
+    // ₩ 각인
+    c.save(); c.font = '900 24px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = 'rgba(120,70,0,.85)'; c.fillText('\u20A9', 50, 73.5);
+    c.fillStyle = '#fff6c0'; c.fillText('\u20A9', 49.2, 72.6);
+    c.restore();
+    // 반짝
+    star4(c, 78, 23, 7.5, 1);
+    star4(c, 21, 66, 4.2, 0.9);
+    star4(c, 68, 37, 3.4, 0.85);
+    star4(c, 88, 40, 3.0, 0.85);
+  }
+
+  /* ════════════════════════════════════════════
+     7 / 8 / 14. 우유병 (바나나·딸기·초코)
+     ════════════════════════════════════════════ */
+  function bottleBody(c){
+    c.beginPath();
+    c.moveTo(38, 22);
+    c.quadraticCurveTo(26, 24, 26, 36);
+    c.lineTo(26, 80);
+    c.quadraticCurveTo(26, 90, 38, 90);
+    c.lineTo(62, 90);
+    c.quadraticCurveTo(74, 90, 74, 80);
+    c.lineTo(74, 36);
+    c.quadraticCurveTo(74, 24, 62, 22);
+    c.closePath();
+  }
+  function milkBottle(c, o){
+    shadow(c, 50, 92, 22, 3.5);
+    // 캡
+    rr(c, 38, 6, 24, 11, 4.5); fill(c, lg(c, 0, 6, 0, 17, [[0, o.cap1],[1, o.cap2]])); line(c, 2.4);
+    c.strokeStyle = 'rgba(90,50,10,.28)'; c.lineWidth = 1;
+    for (let i = 0; i < 3; i++){ c.beginPath(); c.moveTo(44 + i*6, 7.6); c.lineTo(44 + i*6, 15.4); c.stroke(); }
+    // 목
+    rr(c, 41, 15, 18, 8.5, 2); fill(c, o.cream); line(c, 2.4);
+    // 몸통
+    bottleBody(c);
+    fill(c, lg(c, 26, 22, 74, 90, [[0, o.b1],[1, o.b2]]));
+    c.save(); bottleBody(c); c.clip();
+    // 라벨 띠
+    c.fillStyle = lg(c, 0, 34, 0, 70, o.band); c.fillRect(22, 34, 56, 36);
+    c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(22, 34, 56, 1.5); c.fillRect(22, 68.5, 56, 1.5);
+    // 유리 하이라이트
+    c.fillStyle = 'rgba(255,255,255,.46)'; rr(c, 29.5, 25, 5.6, 60, 3); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.20)'; rr(c, 37, 25, 2.6, 60, 1.5); c.fill();
+    c.fillStyle = 'rgba(70,35,15,.12)'; c.fillRect(65, 22, 12, 70);
+    c.restore();
+    // 아이콘
+    o.icon(c);
+    // 라벨 글자
+    label(c, o.text, 50, 61.2, 8.8, o.tc);
+    bottleBody(c); line(c, 2.7);
+    star4(c, 70, 26, 3.6, 0.9);
+  }
+  function bananaIcon(c){
+    c.save(); c.lineCap = 'round'; c.translate(0, -2.4);
+    c.strokeStyle = 'rgba(120,70,0,.75)'; c.lineWidth = 9.5; c.beginPath(); c.moveTo(38, 42); c.quadraticCurveTo(50, 55, 63, 42); c.stroke();
+    c.strokeStyle = '#ffd23f'; c.lineWidth = 6.4; c.beginPath(); c.moveTo(38, 42); c.quadraticCurveTo(50, 55, 63, 42); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.7; c.beginPath(); c.moveTo(41, 42.5); c.quadraticCurveTo(50, 51.5, 59, 43); c.stroke();
+    c.fillStyle = '#7a4a1c'; el(c, 38, 42, 2, 2); c.fill(); el(c, 63, 42, 2, 2); c.fill();
+    c.restore();
+  }
+  function strawberryIcon(c){
+    c.save(); c.translate(0, -2.4);
+    c.beginPath(); c.moveTo(50, 57); c.bezierCurveTo(38, 53, 36, 41, 44, 38.5); c.quadraticCurveTo(48, 37, 50, 41); c.quadraticCurveTo(52, 37, 56, 38.5); c.bezierCurveTo(64, 41, 62, 53, 50, 57); c.closePath();
+    fill(c, lg(c, 42, 38, 58, 57, [[0,'#ff6b82'],[1,'#d81e3f']])); line(c, 2.0, 'rgba(110,20,35,.85)');
+    c.fillStyle = '#4fa84f'; el(c, 46, 37.4, 3.2, 1.9, -0.5); c.fill(); el(c, 50, 35.8, 3.2, 1.9, 0); c.fill(); el(c, 54, 37.4, 3.2, 1.9, 0.5); c.fill();
+    c.fillStyle = '#ffe680'; [[45,45],[50,47],[55,45],[48,51],[53,51]].forEach(function(p){ el(c, p[0], p[1], 1.0, 1.4, 0); c.fill(); });
+    el(c, 44, 42, 1.5, 1.1, -0.5); fill(c, 'rgba(255,255,255,.7)');
+    c.restore();
+  }
+  function chocoIcon(c){
+    c.save(); c.translate(50, 44); c.rotate(-0.12);
+    rr(c, -9, -7, 18, 14, 3); fill(c, lg(c, -9, -7, 9, 7, [[0,'#a56a44'],[1,'#5a2f18']])); line(c, 2.0, 'rgba(50,22,10,.9)');
+    c.strokeStyle = 'rgba(255,220,180,.55)'; c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(-9, 0); c.lineTo(9, 0); c.moveTo(0, -7); c.lineTo(0, 7); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.5)'; rr(c, -7.4, -5.6, 6.2, 2, 1); c.fill();
+    c.restore();
+  }
+
+  /* ════════════════════════════════════════════
+     9 / 10. 캔 음료 (콜라 / 사이다)
+     ════════════════════════════════════════════ */
+  function canBody(c){
+    rr(c, 27, 17, 46, 69, 9);
+  }
+  function can(c, o){
+    shadow(c, 50, 88, 20, 3.4);
+    canBody(c);
+    fill(c, lg(c, 27, 17, 73, 86, [[0, o.c1],[0.24, o.c2],[0.5, o.c3],[0.82, o.c2],[1, o.c4]]));
+    c.save(); canBody(c); c.clip();
+    c.fillStyle = 'rgba(255,255,255,.30)'; c.fillRect(33, 17, 5, 70);
+    c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(40, 17, 2.2, 70);
+    c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(64, 17, 10, 70);
+    o.deco(c);
+    c.restore();
+    canBody(c); line(c, 2.7);
+    // 윗 뚜껑(은색)
+    el(c, 50, 19.5, 21.5, 5.6); fill(c, lg(c, 0, 13, 0, 26, [[0,'#fbfcff'],[0.6,'#d6dae4'],[1,'#aab1c0']])); line(c, 2.2);
+    el(c, 50, 19.3, 16.2, 3.6); fill(c, '#cdd3de'); c.strokeStyle = 'rgba(80,85,105,.45)'; c.lineWidth = 1.2; c.stroke();
+    el(c, 50, 18.6, 4.8, 2.2); fill(c, '#f6f8fc'); c.strokeStyle = 'rgba(80,85,105,.55)'; c.lineWidth = 1; c.stroke();
+    el(c, 50, 18.3, 1.6, 0.9); fill(c, '#7d8496');
+    // 반짝
+    star4(c, 70, 29, 3.8, 0.85);
+  }
+  function colaDeco(c){
+    // 흰 리본 웨이브
+    c.save(); c.lineCap = 'round';
+    c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 4.6;
+    c.beginPath(); c.moveTo(24, 51); c.bezierCurveTo(35, 41, 45, 59, 57, 49); c.bezierCurveTo(65, 43, 71, 46, 79, 41); c.stroke();
+    c.lineWidth = 1.8;
+    c.beginPath(); c.moveTo(24, 59); c.bezierCurveTo(36, 51, 46, 66, 59, 56); c.bezierCurveTo(67, 50, 73, 52, 80, 48); c.stroke();
+    c.restore();
+    label(c, '콜라', 50, 34, 14, '#ffffff', 900, 'rgba(120,10,16,.55)');
+    label(c, 'COLA', 50, 67, 6.4, 'rgba(255,255,255,.9)');
+  }
+  function ciderDeco(c){
+    // 레몬 조각
+    c.save(); c.translate(60, 33); c.rotate(0.25);
+    el(c, 0, 0, 9, 9); fill(c, '#ffe45c'); c.strokeStyle = 'rgba(160,110,0,.8)'; c.lineWidth = 1.6; c.stroke();
+    el(c, 0, 0, 7, 7); fill(c, '#fff4a8');
+    c.strokeStyle = 'rgba(230,180,30,.9)'; c.lineWidth = 1.1;
+    for (let i = 0; i < 4; i++){ const a = i * Math.PI/4; c.beginPath(); c.moveTo(-Math.cos(a)*6.4, -Math.sin(a)*6.4); c.lineTo(Math.cos(a)*6.4, Math.sin(a)*6.4); c.stroke(); }
+    c.restore();
+    // 버블
+    [[34,32,3.2],[37,42,2.0],[31,68,2.8],[42,74,1.8],[69,72,2.6],[64,44,1.8]].forEach(function(b){
+      el(c, b[0], b[1], b[2], b[2]); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.2; c.stroke();
+      el(c, b[0]-b[2]*0.3, b[1]-b[2]*0.3, b[2]*0.3, b[2]*0.3); c.fillStyle = 'rgba(255,255,255,.8)'; c.fill();
+    });
+    label(c, '사이다', 50, 58, 13, '#ffffff', 900, 'rgba(8,80,58,.65)');
+    label(c, 'CIDER', 50, 74, 6.2, 'rgba(255,255,255,.9)');
+  }
+
+  /* ════════════════════════════════════════════
+     11. 아이스커피
+     ════════════════════════════════════════════ */
+  function coffeeCupPath(c){
+    c.beginPath();
+    c.moveTo(29, 31);
+    c.lineTo(71, 31);
+    c.lineTo(65, 84);
+    c.quadraticCurveTo(64, 89.5, 58, 89.5);
+    c.lineTo(42, 89.5);
+    c.quadraticCurveTo(36, 89.5, 35, 84);
+    c.closePath();
+  }
+  function coffee(c){
+    shadow(c, 50, 90, 22, 3.5);
+    // 컵 몸통
+    coffeeCupPath(c);
+    fill(c, lg(c, 30, 31, 70, 90, [[0,'#c78a52'],[0.45,'#8a552d'],[1,'#53301a']]));
+    c.save(); coffeeCupPath(c); c.clip();
+    // 우유 크림 층
+    c.fillStyle = lg(c, 0, 31, 0, 45, [[0,'#fff7e8'],[1,'#f2d8b2']]); c.fillRect(24, 29, 52, 13);
+    c.fillStyle = '#f6e2c2'; el(c, 40, 43, 12, 5, 0); c.fill(); el(c, 60, 44, 11, 5, 0); c.fill();
+    // 얼음 큐브
+    [[40,40,-0.25],[58,38,0.2],[50,48,0.08]].forEach(function(ic){
+      c.save(); c.translate(ic[0], ic[1]); c.rotate(ic[2]);
+      rr(c, -5.6, -5.2, 11.2, 10.4, 2.4); fill(c, 'rgba(255,255,255,.46)'); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.2; c.stroke();
+      c.restore();
+    });
+    // 슬리브 띠
+    c.fillStyle = lg(c, 0, 54, 0, 70, [[0,'#fff4dc'],[1,'#f0d6aa']]); c.fillRect(24, 54, 52, 16);
+    c.fillStyle = '#8a552d'; c.fillRect(24, 54, 52, 1.5); c.fillRect(24, 68.5, 52, 1.5);
+    // 유리 하이라이트
+    c.fillStyle = 'rgba(255,255,255,.36)'; rr(c, 32.5, 34, 4.8, 52, 2.4); c.fill();
+    c.fillStyle = 'rgba(0,0,0,.14)'; c.fillRect(62, 31, 12, 60);
+    c.restore();
+    coffeeCupPath(c); line(c, 2.7);
+    label(c, '커피', 50, 61.4, 10.4, '#5a3218');
+    // 돔 뚜껑
+    c.beginPath(); c.moveTo(24, 30); c.quadraticCurveTo(27, 13.5, 50, 13.5); c.quadraticCurveTo(73, 13.5, 76, 30); c.closePath();
+    fill(c, 'rgba(214,238,255,.72)'); line(c, 2.4, 'rgba(66,98,140,.95)');
+    c.save(); c.globalAlpha = 0.75; c.strokeStyle = '#ffffff'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(32, 26); c.quadraticCurveTo(35, 18, 45, 16.5); c.stroke(); c.restore();
+    rr(c, 22.5, 27, 55, 6.8, 3.4); fill(c, lg(c, 0, 27, 0, 34, [[0,'#ffffff'],[1,'#dceefc']])); line(c, 2.3, 'rgba(66,98,140,.95)');
+    // 빨대
+    c.save(); c.lineCap = 'round';
+    c.strokeStyle = OUT; c.lineWidth = 7.4; c.beginPath(); c.moveTo(58, 27); c.lineTo(69, 2.5); c.stroke();
+    c.strokeStyle = '#ff5a6a'; c.lineWidth = 4.2; c.beginPath(); c.moveTo(58, 27); c.lineTo(69, 2.5); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(56.8, 26); c.lineTo(67.8, 3.2); c.stroke();
+    c.restore();
+    // 커피콩 장식
+    el(c, 50, 48, 3.2, 4.2, 0.5); fill(c, '#6b3c1e'); c.strokeStyle = 'rgba(255,240,220,.65)'; c.lineWidth = 1; c.stroke();
+    star4(c, 76, 42, 3.8, 0.9);
+  }
+
+  /* ════════════════════════════════════════════
+     12. 핫바
+     ════════════════════════════════════════════ */
+  function hotbar(c){
+    shadow(c, 50, 93, 15, 3);
+    // 꼬치
+    c.save(); c.lineCap = 'round';
+    c.strokeStyle = OUT; c.lineWidth = 6.2; c.beginPath(); c.moveTo(50, 68); c.lineTo(50, 95); c.stroke();
+    c.strokeStyle = '#e5b26a'; c.lineWidth = 3.4; c.beginPath(); c.moveTo(50, 68); c.lineTo(50, 95); c.stroke();
+    c.restore();
+    // 소시지
+    rr(c, 35, 10, 30, 56, 15); fill(c, lg(c, 35, 10, 65, 66, [[0,'#ffa07e'],[0.5,'#f05a40'],[1,'#c03024']]));
+    c.save(); rr(c, 35, 10, 30, 56, 15); c.clip();
+    c.fillStyle = 'rgba(255,255,255,.34)'; rr(c, 39, 14, 6, 46, 3); c.fill();
+    c.strokeStyle = 'rgba(120,30,20,.58)'; c.lineWidth = 2.3; c.lineCap = 'round';
+    [[36,23,64,18],[36,32,64,27],[36,41,64,36]].forEach(function(m){ c.beginPath(); c.moveTo(m[0], m[1]); c.quadraticCurveTo(50, (m[1]+m[3])/2 + 2.4, m[2], m[3]); c.stroke(); });
+    c.fillStyle = 'rgba(255,232,190,.6)';
+    [[44,18],[58,24],[47,29],[56,40],[43,38]].forEach(function(p){ el(c, p[0], p[1], 1.2, 1.2, 0); c.fill(); });
+    c.restore();
+    rr(c, 35, 10, 30, 56, 15); line(c, 2.5);
+    // 종이 포장
+    c.beginPath(); c.moveTo(32, 48); c.lineTo(68, 48); c.lineTo(62, 74); c.quadraticCurveTo(58, 78.5, 50, 78.5); c.quadraticCurveTo(42, 78.5, 38, 74); c.closePath();
+    fill(c, lg(c, 32, 48, 68, 79, [[0,'#fff08a'],[1,'#ffc72e']])); line(c, 2.5);
+    c.save(); c.beginPath(); c.moveTo(32, 48); c.lineTo(68, 48); c.lineTo(62, 74); c.quadraticCurveTo(58, 78.5, 50, 78.5); c.quadraticCurveTo(42, 78.5, 38, 74); c.closePath(); c.clip();
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(35, 48); c.lineTo(41, 48); c.lineTo(41, 80); c.lineTo(35, 80); c.closePath(); c.fill();
+    c.restore();
+    // 포장 윗단 톱니
+    c.strokeStyle = 'rgba(130,70,10,.75)'; c.lineWidth = 1.4;
+    c.beginPath(); for (let i = 0; i < 7; i++){ c.lineTo(33 + i*5.2, 48 + (i % 2 ? 2.4 : 0)); } c.stroke();
+    c.fillStyle = '#e8442e'; c.fillRect(36, 53, 28, 2.2); c.fillRect(37.5, 71, 25, 2.2);
+    label(c, '핫바', 50, 62, 11, '#b3261a');
+    star4(c, 75, 19, 4.2, 0.9);
+  }
+
+  /* ════════════════════════════════════════════
+     13. 멜론빵
+     ════════════════════════════════════════════ */
+  function bread(c){
+    shadow(c, 50, 84, 29, 4);
+    c.beginPath();
+    c.moveTo(17, 61);
+    c.bezierCurveTo(11, 30, 29, 15, 50, 15);
+    c.bezierCurveTo(71, 15, 89, 30, 83, 61);
+    c.bezierCurveTo(81, 79, 68, 86, 50, 86);
+    c.bezierCurveTo(32, 86, 19, 79, 17, 61);
+    c.closePath();
+    fill(c, rg(c, 40, 34, 5, 50, 54, 52, [[0,'#ffe6a4'],[0.55,'#f2b552'],[1,'#c67a28']]));
+    c.save(); c.clip();
+    // 멜론빵 격자 (경선·위선)
+    c.strokeStyle = 'rgba(150,88,24,.62)'; c.lineWidth = 2.4;
+    for (let i = 1; i <= 4; i++){
+      const rx = i * 8.4;
+      c.beginPath(); c.ellipse(50, 60, rx, 48, 0, Math.PI, Math.PI*2); c.stroke();
+    }
+    for (let i = 0; i < 3; i++){
+      c.beginPath(); c.ellipse(50, 26 + i*18, 40, 9 + i*3.5, 0, 0, Math.PI); c.stroke();
+    }
+    // 격자 하이라이트
+    c.strokeStyle = 'rgba(255,255,255,.26)'; c.lineWidth = 1.2;
+    for (let i = 1; i <= 4; i++){ const rx = i * 8.4 - 1.6; c.beginPath(); c.ellipse(50, 60, rx, 48, 0, Math.PI, Math.PI*2); c.stroke(); }
+    // 슈가파우더
+    c.fillStyle = 'rgba(255,255,255,.72)';
+    [[34,29,3.2,2.2,-0.4],[46,22,2.8,2,0.3],[60,26,3.4,2.2,0.1],[70,38,2.6,1.8,0.5],[28,46,2.4,1.8,-0.3],[51,34,2.6,1.8,0.2],[42,45,2.2,1.6,-0.2]].forEach(function(s){
+      el(c, s[0], s[1], s[2], s[3], s[4]); c.fill();
+    });
+    // 윤기
+    c.globalAlpha = 0.32; c.fillStyle = '#fff';
+    c.beginPath(); c.moveTo(28, 22); c.quadraticCurveTo(36, 16, 46, 16); c.lineTo(42, 24); c.quadraticCurveTo(34, 24, 29, 30); c.closePath(); c.fill();
+    c.restore();
+    c.beginPath();
+    c.moveTo(17, 61); c.bezierCurveTo(11, 30, 29, 15, 50, 15); c.bezierCurveTo(71, 15, 89, 30, 83, 61);
+    c.bezierCurveTo(81, 79, 68, 86, 50, 86); c.bezierCurveTo(32, 86, 19, 79, 17, 61); c.closePath();
+    line(c, 2.7);
+    // 빵 스티커
+    c.save(); c.translate(71, 73); c.rotate(-0.1);
+    rr(c, -11, -5.2, 22, 10.4, 3); fill(c, '#fffdf6'); c.strokeStyle = 'rgba(120,80,40,.55)'; c.lineWidth = 1.2; c.stroke();
+    label(c, '빵', 0, 0.6, 8.6, '#c8451e');
+    c.restore();
+    star4(c, 19, 29, 4.2, 0.9);
+  }
+
+  /* ── 그리기 표 ── */
+  const PAINT = {
+    0: function(c){ onigiri(c, false); },
+    1: ramen,
+    2: icecream,
+    3: snack,
+    4: bento,
+    5: gold,
+    6: function(c){ onigiri(c, true); },
+    7: function(c){ milkBottle(c, {
+        cap1:'#fff3a8', cap2:'#ffd23f', cream:'#fff9df', b1:'#fffce8', b2:'#ffefa8',
+        band:[[0,'#fff3a8'],[0.5,'#ffe066'],[1,'#ffd23f']], text:'바나나우유', tc:'#7a4a14', icon: bananaIcon }); },
+    8: function(c){ milkBottle(c, {
+        cap1:'#ffc0d8', cap2:'#ff7aa6', cream:'#fff6fa', b1:'#fff8fb', b2:'#ffd6e6',
+        band:[[0,'#ffe3ee'],[0.5,'#ffb3cf'],[1,'#ff8fb8']], text:'딸기우유', tc:'#a6244c', icon: strawberryIcon }); },
+    9: function(c){ can(c, { c1:'#8e1018', c2:'#d3222a', c3:'#ff5a4a', c4:'#7c0c14', deco: colaDeco }); },
+    10: function(c){ can(c, { c1:'#0c6b52', c2:'#23a67c', c3:'#7deab8', c4:'#0a5440', deco: ciderDeco }); },
+    11: coffee,
+    12: hotbar,
+    13: bread,
+    14: function(c){ milkBottle(c, {
+        cap1:'#c08a5c', cap2:'#8a5228', cream:'#f3dcc0', b1:'#e6bc94', b2:'#b97a46',
+        band:[[0,'#a26a42'],[0.5,'#7a4a2a'],[1,'#5c3418']], text:'초코우유', tc:'#fff1dc', icon: chocoIcon }); }
+  };
+
+  function get(kind){
+    kind = (kind|0);
+    if (!PAINT[kind]) kind = 0;
+    if (cache[kind]) return cache[kind];
+    const cv = document.createElement('canvas');
+    cv.width = RES; cv.height = RES;
+    const c = cv.getContext('2d');
+    c.scale(RES / 100, RES / 100);
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    try { PAINT[kind](c); } catch(e){ /* 안전: 실패 시 빈 캔버스 */ }
+    cache[kind] = cv;
+    return cv;
+  }
+
+  /* 중심(x,y) 기준으로 크기 sz 상자에 그린다 */
+  function draw(c, x, y, sz, kind){
+    const spr = get(kind);
+    const d = sz * 1.16;
+    c.drawImage(spr, x - d/2, y - d/2, d, d);
+  }
+  function bitmaps(){ // 테스트·디버그용
+    const out = {};
+    for (let k = 0; k <= 14; k++) out[k] = get(k);
+    return out;
+  }
+
+  return { draw, get, bitmaps, _RES: RES };
+})();
+
+if (typeof window !== 'undefined') window.FoodSprites = FoodSprites;
 
 
 /* ============================================================
@@ -1233,7 +1987,31 @@ const Scene = (function(){
     }
   }
   function floatText(x, y, text, color, size){
-    addP({ type:'text', x: x, y: y, vx: (Math.random()-0.5)*14, vy: -64*U, gr: 0, life: 0.95, max: 0.95, txt: text, color: color || '#ffe680', size: size || 15 });
+    // 광클 손맛은 유지하되, 이미 떠 있는 숫자와 겹치지 않게 빈 자리로 살짝 흩어 놓는다
+    const fs = size || 15;
+    let tw = text.length * fs * 0.56 * U;
+    try { if (g){ g.save(); g.font = '900 ' + Math.round(fs * U) + 'px Jua, system-ui, sans-serif'; tw = g.measureText(text).width; g.restore(); } } catch(e){}
+    const gapY = 23 * U, colGap = Math.min(Math.max(46 * U, tw + 3 * U), 84 * U);
+    const colOrder = [0, 1, -1];
+    let bx = x, by = y, placed = false;
+    for (let r = 0; r < 7 && !placed; r++){
+      for (let ci = 0; ci < colOrder.length && !placed; ci++){
+        const cx = clamp(x + colOrder[ci] * colGap, tw/2 + 5, W - tw/2 - 5);
+        const cy = y - r * gapY;
+        let hit = false;
+        for (let i = particles.length - 1, n = 0; i >= 0 && n < 48; i--, n++){
+          const p = particles[i];
+          if (p.type !== 'text' || p.life < p.max * 0.35) continue;
+          if (Math.abs(p.y - cy) < gapY * 0.86 && Math.abs(p.x - cx) < (p.w + tw) * 0.45){ hit = true; break; }
+        }
+        if (!hit){ bx = cx; by = cy; placed = true; }
+      }
+    }
+    // 상한은 넉넉히(18개) 두고, 넘칠 때만 정말 오래된 것부터 정리
+    let cnt = 0; for (let i = 0; i < particles.length; i++) if (particles[i].type === 'text') cnt++;
+    if (cnt > 17){ for (let i = 0; i < particles.length; i++){ if (particles[i].type === 'text'){ particles.splice(i, 1); break; } } }
+    const drift = (bx - x) !== 0 ? ((bx - x) < 0 ? 9 : -9) * U : (Math.random() - 0.5) * 12 * U;
+    addP({ type:'text', x: bx, y: by, vx: drift, vy: -68*U, gr: 0, life: 0.86, max: 0.86, txt: text, color: color || '#ffe680', size: fs, w: tw });
   }
   function ringPulse(x, y, color){
     addP({ type:'ring', x: x, y: y, vx: 0, vy: 0, gr: 0, life: 0.5, max: 0.5, color: color || '#ffd54a', size: 10 });
@@ -1740,32 +2518,72 @@ const Scene = (function(){
     }
   }
 
-  /* ── 매대 상품 아이콘 ── */
+  /* ── 매대 상품 아이콘 (v4.1: 정밀 일러스트 스프라이트) ── */
   function drawItemIcon(c, x, y, sz, kind){
+    if (typeof FoodSprites !== 'undefined'){ FoodSprites.draw(c, x, y, sz, kind); return; }
     const s = sz;
-    if (kind === 0){ // onigiri
+    if (kind === 0){ // onigiri (fallback)
       c.beginPath(); c.moveTo(x, y - s*0.52); c.quadraticCurveTo(x + s*0.58, y + s*0.42, x + s*0.42, y + s*0.46); c.lineTo(x - s*0.42, y + s*0.46); c.quadraticCurveTo(x - s*0.58, y + s*0.42, x, y - s*0.52); c.closePath();
       c.fillStyle = '#fffdf4'; c.fill(); c.strokeStyle = 'rgba(120,100,80,.35)'; c.lineWidth = 0.8; c.stroke();
       c.fillStyle = '#2b2b33'; c.fillRect(x - s*0.17, y + s*0.12, s*0.34, s*0.34);
-    } else if (kind === 1){ // cup ramen
-      c.beginPath(); c.moveTo(x - s*0.34, y - s*0.28); c.lineTo(x + s*0.34, y - s*0.28); c.lineTo(x + s*0.25, y + s*0.46); c.lineTo(x - s*0.25, y + s*0.46); c.closePath();
-      c.fillStyle = '#ff6b4a'; c.fill(); c.fillStyle = '#fff3d6'; c.fillRect(x - s*0.34, y - s*0.28, s*0.68, s*0.16); c.fillStyle = '#ffd54a'; c.fillRect(x - s*0.28, y + s*0.02, s*0.56, s*0.1);
-    } else if (kind === 2){ // ice cream
-      c.beginPath(); c.moveTo(x - s*0.3, y - s*0.02); c.lineTo(x + s*0.3, y - s*0.02); c.lineTo(x, y + s*0.5); c.closePath(); c.fillStyle = '#e0a35c'; c.fill();
-      fillCirc(c, x, y - s*0.16, s*0.3, '#ffb3d1'); fillCirc(c, x - s*0.1, y - s*0.24, s*0.09, 'rgba(255,255,255,.7)');
-    } else if (kind === 3){ // snack bag
+    } else {
       fillRR(c, x - s*0.32, y - s*0.42, s*0.64, s*0.84, s*0.12, '#ffca3a');
-      c.fillStyle = '#ff5a5a'; c.fillRect(x - s*0.32, y - s*0.1, s*0.64, s*0.16); fillCirc(c, x, y - s*0.26, s*0.1, '#fff');
-    } else if (kind === 4){ // bento
-      fillRR(c, x - s*0.42, y - s*0.28, s*0.84, s*0.58, s*0.1, '#3a2f4d');
-      fillRR(c, x - s*0.36, y - s*0.22, s*0.38, s*0.46, s*0.06, '#fffdf4');
-      fillCirc(c, x - s*0.17, y + s*0.02, s*0.07, '#ff5a5a');
-      fillRR(c, x + s*0.06, y - s*0.22, s*0.3, s*0.22, s*0.05, '#ffb347'); fillRR(c, x + s*0.06, y + s*0.04, s*0.3, s*0.2, s*0.05, '#6fd36f');
-    } else { // gold bar
-      c.beginPath(); c.moveTo(x - s*0.28, y - s*0.3); c.lineTo(x + s*0.38, y - s*0.3); c.lineTo(x + s*0.46, y + s*0.34); c.lineTo(x - s*0.46, y + s*0.34); c.closePath();
-      const gg = c.createLinearGradient(x, y - s*0.3, x, y + s*0.34); gg.addColorStop(0, '#fff3a8'); gg.addColorStop(1, '#e8a020'); c.fillStyle = gg; c.fill();
-      c.fillStyle = 'rgba(255,255,255,.65)'; c.fillRect(x - s*0.2, y - s*0.2, s*0.3, s*0.07);
     }
+  }
+  /* 컵라면 김(스팀) 애니메이션 */
+  function drawSteam(c, x, y, sz, tm, seed, alphaMul){
+    c.save(); c.lineCap = 'round';
+    const am = alphaMul === undefined ? 1 : alphaMul;
+    for (let i = 0; i < 2; i++){
+      const ph = (((tm * 0.5 + seed * 0.37 + i * 0.48) % 1) + 1) % 1;
+      const alpha = Math.sin(ph * Math.PI) * 0.8 * am;
+      if (alpha <= 0.04) continue;
+      const yy = y - ph * sz * 0.30;
+      const xx = x + (i ? 1 : -1) * sz * 0.13 + Math.sin(tm * 2.1 + seed + i * 2) * sz * 0.05;
+      const lw = Math.max(1.1, sz * 0.075);
+      // 연한 배경 위에서도 보이도록 그림자 → 흰 김 2겹
+      c.strokeStyle = 'rgba(92,66,54,' + (alpha * 0.30).toFixed(3) + ')';
+      c.lineWidth = lw + Math.max(1.0, sz * 0.05);
+      c.beginPath(); c.moveTo(xx, yy);
+      c.quadraticCurveTo(xx - sz * 0.11, yy - sz * 0.12, xx + sz * 0.02, yy - sz * 0.20);
+      c.quadraticCurveTo(xx + sz * 0.10, yy - sz * 0.27, xx - sz * 0.01, yy - sz * 0.30);
+      c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,' + Math.min(1, alpha * 1.15).toFixed(3) + ')';
+      c.lineWidth = lw;
+      c.beginPath(); c.moveTo(xx, yy);
+      c.quadraticCurveTo(xx - sz * 0.11, yy - sz * 0.12, xx + sz * 0.02, yy - sz * 0.20);
+      c.quadraticCurveTo(xx + sz * 0.10, yy - sz * 0.27, xx - sz * 0.01, yy - sz * 0.30);
+      c.stroke();
+    }
+    c.restore();
+  }
+  /* 큐레이션 진열: kinds 배열을 cols×rows 로 깔끔하게 (상품이 바뀌지 않는 진열창용) */
+  function drawShowcase(c, x, y, w, h, tm, kinds, opts){
+    opts = opts || {};
+    const cols = opts.cols || 7, rows = opts.rows || 2;
+    const padX = opts.padX === undefined ? 3 * U : opts.padX;
+    const padY = opts.padY === undefined ? 3 * U : opts.padY;
+    const total = cols * rows;
+    const cellW = (w - padX * 2) / cols, cellH = (h - padY * 2) / rows;
+    const sz = opts.sz || Math.min(cellW * 1.0, cellH * 1.06);
+    const steam = [];
+    // 선반 판 (나무 선반 + 윗면 하이라이트)
+    for (let r = 0; r < rows; r++){
+      const sy = y + padY + (r + 1) * cellH - cellH * 0.05;
+      c.fillStyle = 'rgba(120,72,30,.22)'; c.fillRect(x + padX * 0.45, sy, w - padX * 0.9, Math.max(1.2, 2.2 * U));
+      c.fillStyle = 'rgba(255,255,255,.65)'; c.fillRect(x + padX * 0.45, sy - Math.max(0.8, 1.2 * U), w - padX * 0.9, Math.max(0.8, 1.0 * U));
+    }
+    for (let i = 0; i < total; i++){
+      const k = kinds[i % kinds.length];
+      if (k === undefined || k < 0) continue;
+      const r = Math.floor(i / cols), col = i % cols;
+      const gx = x + padX + (col + 0.5) * cellW;
+      const gy = y + padY + (r + 0.53) * cellH + Math.sin(tm * 1.8 + i * 1.31) * 0.3 * U;
+      drawItemIcon(c, gx, gy, sz, k);
+      if (k === 1) steam.push([gx, gy - sz * 0.20, sz, i]);
+    }
+    for (let i = 0; i < steam.length; i++) drawSteam(c, steam[i][0], steam[i][1], steam[i][2], tm, steam[i][3], 0.9);
+    return total;
   }
   function collectGoods(){
     const s = st(); const list = [];
@@ -1777,18 +2595,41 @@ const Scene = (function(){
     return list;
   }
   function drawGoodsRow(c, x, y, w, h, tm, opts){
-    const goods = collectGoods();
-    const sz = (opts && opts.sz) || 15 * U;
-    const cols = Math.max(1, Math.floor(w / (sz * 1.12)));
-    const rows = Math.max(1, Math.floor(h / (sz * 1.05)));
-    const max = cols * rows;
-    const list = goods.slice(0, max);
-    for (let i = 0; i < list.length; i++){
-      const r = Math.floor(i / cols), col = i % cols;
-      const gx = x + (col + 0.5) * (w / cols), gy = y + r * (h / rows) + sz * 0.56 + Math.sin(tm * 2 + i) * 0.4;
-      drawItemIcon(c, gx, gy, sz, list[i]);
+    opts = opts || {};
+    const sz = opts.sz || 15 * U;
+    let list = collectGoods().slice(0, 20);
+    if (!list.length) list = [0, 1, 2];
+    // 삼각김밥은 참치마요(0)·전주비빔(6) 번갈아
+    let mix = 0;
+    list = list.map(function(k){ if (k === 0){ mix++; return (mix % 2 === 0) ? 6 : 0; } return k; });
+    const maxRows = opts.rows || 2;
+    const rows = Math.max(1, Math.min(maxRows, Math.floor(h / (sz * 1.08)) || 1));
+    const maxCols = Math.max(1, Math.floor(w / (sz * 0.92)));
+    const cols = Math.min(maxCols, Math.max(1, Math.ceil(list.length / rows)));
+    const shown = list.slice(0, cols * rows);
+    const cw = w / cols, ch = h / rows;
+    const drawSz = Math.min(sz * 1.40, cw * 1.02, ch * 1.08);
+    const steam = [];
+    if (rows > 1 || opts.shelf){
+      for (let r = 0; r < rows; r++){
+        const sy = y + (r + 1) * ch - ch * 0.05;
+        c.fillStyle = 'rgba(120,72,30,.20)'; c.fillRect(x + 2 * U, sy, w - 4 * U, Math.max(1.1, 2.0 * U));
+        c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(x + 2 * U, sy - Math.max(0.8, 1.0 * U), w - 4 * U, Math.max(0.7, 0.9 * U));
+      }
     }
-    return list.length;
+    for (let r = 0; r < rows; r++){
+      const cnt = Math.min(cols, shown.length - r * cols);
+      const offX = (w - cnt * cw) / 2;
+      for (let col = 0; col < cnt; col++){
+        const i = r * cols + col;
+        const gx = x + offX + (col + 0.5) * cw;
+        const gy = y + (r + 0.53) * ch + Math.sin(tm * 2 + i) * 0.35 * U;
+        drawItemIcon(c, gx, gy, drawSz, shown[i]);
+        if (shown[i] === 1) steam.push([gx, gy - drawSz * 0.20, drawSz, i]);
+      }
+    }
+    for (let i = 0; i < steam.length; i++) drawSteam(c, steam[i][0], steam[i][1], steam[i][2], tm, steam[i][3], 0.85);
+    return shown.length;
   }
 
   /* ════════════════════════════════════════════════════════════
@@ -1881,18 +2722,16 @@ const Scene = (function(){
     c.fillText('NYANGMUNG', sx + sw*0.58, top - 26*U);
     c.restore();
     // 왼쪽/오른쪽 벽
-    // 유리창 + 진열
-    const wx = sx + 14*U, wy = top + 52*U, ww = sw*0.52, wh = bh - 84*U;
+    // 유리창 + 진열 (v4.1: 상품 일러스트 2줄 진열, 사람 머리 위로 창이 끝남)
+    const wx = sx + 14*U, wy = top + 52*U, ww = sw*0.52, wh = bh - 52*U - 44*U;
     fillRR(c, wx, wy, ww, wh, 6*U, '#bfe9ff');
     const inner = c.createLinearGradient(0, wy, 0, wy + wh); inner.addColorStop(0, '#fff2c8'); inner.addColorStop(1, '#ffe0a0');
     fillRR(c, wx + 3*U, wy + 3*U, ww - 6*U, wh - 6*U, 4*U, inner);
-    // 선반 2줄
-    c.fillStyle = 'rgba(150,100,50,.35)'; c.fillRect(wx + 5*U, wy + wh*0.5, ww - 10*U, 2*U);
-    drawGoodsRow(c, wx + 6*U, wy + 6*U, ww - 12*U, wh*0.5 - 8*U, tm, { sz: 13*U });
-    drawGoodsRow(c, wx + 6*U, wy + wh*0.5 + 3*U, ww - 12*U, wh*0.5 - 8*U, tm, { sz: 13*U });
+    drawGoodsRow(c, wx + 5*U, wy + 4*U, ww - 10*U, wh - 8*U, tm, { sz: 15*U, rows: 2, shelf: true });
     // 유리 반사
     c.save(); c.globalAlpha = 0.3; c.fillStyle = '#fff';
     c.beginPath(); c.moveTo(wx + ww*0.1, wy + 4*U); c.lineTo(wx + ww*0.28, wy + 4*U); c.lineTo(wx + ww*0.1, wy + wh - 6*U); c.lineTo(wx - ww*0.08 + 4*U, wy + wh - 6*U); c.closePath(); c.fill(); c.restore();
+    strokeRR(c, wx, wy, ww, wh, 6*U, 'rgba(90,150,180,.4)', 1.4*U);
     // 차양 (청록/흰 줄무늬 물결)
     const awY = wy - 12*U, awH = 16*U, n = 9, awX = wx - 6*U, awW = ww + 12*U;
     for (let i = 0; i < n; i++){
@@ -1953,12 +2792,15 @@ const Scene = (function(){
     fillRR(c, w2x, w2y, w2w, w2h, 6*U, '#d7f3ff');
     const ig2 = c.createLinearGradient(0, w2y, 0, w2y + w2h); ig2.addColorStop(0, '#fff6d8'); ig2.addColorStop(1, '#ffe9b8');
     fillRR(c, w2x + 3*U, w2y + 3*U, w2w - 6*U, w2h - 6*U, 4*U, ig2);
-    // 2층 굿즈: 알록달록 박스들
-    const r = rng(7);
-    for (let i = 0; i < 14; i++){
-      const bx = w2x + 8*U + (i % 7) * (w2w - 16*U)/7, by = w2y + 8*U + Math.floor(i/7) * (w2h - 16*U)/2;
-      fillRR(c, bx, by, (w2w - 16*U)/7 - 3*U, (w2h - 16*U)/2 - 4*U, 3*U, ['#ff8fa9','#ffd54a','#7ff2d6','#9fd3ff','#c9b3ff','#ffb347'][(i + (r()*6|0)) % 6]);
-    }
+    // 2층 굿즈 코너: 실제 편의점 상품 진열 (컬러 박스 플레이스홀더 완전 교체)
+    c.save(); rrPath(c, w2x + 3*U, w2y + 3*U, w2w - 6*U, w2h - 6*U, 4*U); c.clip();
+    drawShowcase(c, w2x + 3*U, w2y + 3*U, w2w - 6*U, w2h - 6*U, tm,
+      [7, 8, 9, 10, 11, 13,  3, 4, 12, 13, 3, 4], { cols: 6, rows: 2, padX: 2.5*U, padY: 2*U });
+    // 유리 반사
+    c.globalAlpha = 0.16; c.fillStyle = '#fff';
+    c.beginPath(); c.moveTo(w2x + w2w*0.08, w2y + 4*U); c.lineTo(w2x + w2w*0.2, w2y + 4*U); c.lineTo(w2x + w2w*0.14, w2y + w2h - 4*U); c.lineTo(w2x + w2w*0.02, w2y + w2h - 4*U); c.closePath(); c.fill();
+    c.restore();
+    strokeRR(c, w2x, w2y, w2w, w2h, 6*U, 'rgba(90,140,190,.35)', 1.5*U);
     // 유리 엘리베이터 (왼쪽)
     const ex = sx + 8*U, ew = sw*0.16, ey = top + 14*U, eh = bh - 18*U;
     fillRR(c, ex, ey, ew, eh, 6*U, 'rgba(180,235,255,.85)');
@@ -1969,14 +2811,16 @@ const Scene = (function(){
     fillRR(c, ex + 3*U, cabY, ew - 6*U, 46*U, 4*U, '#ffd54a'); fillRR(c, ex + 5*U, cabY + 3*U, ew - 10*U, 20*U, 3*U, '#e8fbff');
     c.fillStyle = '#2f3a8f'; c.font = '800 ' + Math.round(9*U) + 'px system-ui'; c.fillText('2F', ex + ew/2, cabY + 20*U);
     c.fillStyle = 'rgba(47,58,143,.8)'; c.font = '800 ' + Math.round(8*U) + 'px system-ui'; c.fillText('▲', ex + ew/2, ey + 10*U); c.fillText('▼', ex + ew/2, ey + eh - 8*U);
-    // 1층 창 + 진열
-    const w1x = sx + sw*0.26, w1y = floorY + 16*U, w1w = sw*0.40, w1h = base - w1y - 14*U;
+    // 1층 창 + 진열 (v4.1: 상품 일러스트 2줄 진열, 사람 머리 위로 창이 끝남)
+    const w1x = sx + sw*0.25, w1y = floorY + 16*U, w1w = sw*0.46, w1h = base - 44*U - w1y;
     fillRR(c, w1x, w1y, w1w, w1h, 6*U, '#ffe9c2');
-    c.fillStyle = 'rgba(150,100,50,.3)'; c.fillRect(w1x + 5*U, w1y + w1h*0.5, w1w - 10*U, 2*U);
-    drawGoodsRow(c, w1x + 6*U, w1y + 5*U, w1w - 12*U, w1h*0.5 - 7*U, tm, { sz: 14*U });
-    drawGoodsRow(c, w1x + 6*U, w1y + w1h*0.5 + 2*U, w1w - 12*U, w1h*0.5 - 7*U, tm, { sz: 14*U });
+    c.save(); rrPath(c, w1x + 2*U, w1y + 2*U, w1w - 4*U, w1h - 4*U, 4*U); c.clip();
+    drawShowcase(c, w1x + 2*U, w1y + 2*U, w1w - 4*U, w1h - 4*U, tm,
+      [0, 1, 2, 6, 0,  1, 2, 6, 1, 2], { cols: 5, rows: 2, padX: 2*U, padY: 2*U });
+    c.restore();
+    strokeRR(c, w1x, w1y, w1w, w1h, 6*U, 'rgba(140,90,50,.35)', 1.5*U);
     // 1층 자동문
-    const dx = sx + sw*0.70, dw = sw*0.24, dy = w1y, dh = w1h;
+    const dx = sx + sw*0.74, dw = sw*0.19, dy = w1y, dh = base - 4*U - w1y;
     fillRR(c, dx, dy, dw, dh, 5*U, '#cdeeff'); fillRR(c, dx + dw/2 - 1*U, dy, 2*U, dh, 0, '#7a8fa6'); fillRR(c, dx - 3*U, base - 3*U, dw + 6*U, 6*U, 2*U, '#8b6cff');
     // 화단 + 벤치 (앞)
     fillRR(c, sx + sw*0.02, base - 12*U, sw*0.2, 12*U, 3*U, '#7a5a3a'); for (let i = 0; i < 4; i++) fillCirc(c, sx + sw*0.05 + i*sw*0.04, base - 15*U, 5*U, i % 2 ? '#4fc47a' : '#ff8fa9');
@@ -1994,23 +2838,60 @@ const Scene = (function(){
     fillRR(c, sx + sw*0.06, top + 60*U, sw*0.88, bh - 60*U, 10*U, bg);
     // 네온 외곽선
     c.save(); c.shadowColor = '#b388ff'; c.shadowBlur = 12*U; strokeRR(c, sx + sw*0.06, top + 60*U, sw*0.88, bh - 60*U, 10*U, '#b388ff', 2.2*U); c.restore();
+    const bodyTop = top + 60*U, entranceH = 46*U, bodyBot = base - entranceH;
+    const nf = 3, fh = (bodyBot - bodyTop) / nf;
     c.save(); c.shadowColor = '#2ee6d6'; c.shadowBlur = 10*U;
     c.strokeStyle = '#2ee6d6'; c.lineWidth = 1.6*U;
-    for (let i = 1; i < 3; i++){ const ly = top + 60*U + i*(bh - 60*U)/3; c.beginPath(); c.moveTo(sx + sw*0.08, ly); c.lineTo(sx + sw*0.92, ly); c.stroke(); }
+    for (let i = 1; i < nf; i++){ const ly = bodyTop + i*fh; c.beginPath(); c.moveTo(sx + sw*0.08, ly); c.lineTo(sx + sw*0.92, ly); c.stroke(); }
+    c.beginPath(); c.moveTo(sx + sw*0.08, bodyBot); c.lineTo(sx + sw*0.92, bodyBot); c.stroke();
     c.restore();
-    // 각 층 창 + 진열
-    const nf = 3, fh = (bh - 60*U)/nf;
+    // 각 층 창 + 진열 (v4.1: 전 층 실제 편의점 상품 일러스트 · 깔끔한 2줄 진열)
+    const wx = sx + sw*0.095, ww = sw*0.67;
+    const floorSets = [
+      [0, 1, 2, 6, 1, 2, 0,   1, 6, 0, 2, 1, 6, 0],            // 1층 인기 매대: 삼각김밥·컵라면·아이스크림
+      [7, 8, 9, 10, 11, 7, 8,  12, 13, 3, 4, 12, 13, 3],        // 2층 음료·과자: 바나나우유·딸기우유·콜라·사이다·아이스커피·핫바·멜론빵·감자칩·도시락
+      [4, 13, 12, 3, 4, 13, 12,  4, 13, 12, 3, 4, 13, 12]      // 3층 도시락·베이커리
+    ];
+    const glassG = c.createLinearGradient(0, bodyTop, 0, bodyBot);
+    glassG.addColorStop(0, '#fff8dd'); glassG.addColorStop(1, '#ffe4ac');
     for (let f = 0; f < nf; f++){
-      const fy = top + 66*U + f*fh, wx = sx + sw*0.12, ww = sw*0.56, wh = fh - 18*U;
-      fillRR(c, wx, fy, ww, wh, 5*U, '#ffe9b0');
-      const wg = c.createLinearGradient(0, fy, 0, fy + wh); wg.addColorStop(0, 'rgba(255,240,190,.95)'); wg.addColorStop(1, 'rgba(255,200,120,.85)');
-      fillRR(c, wx + 2*U, fy + 2*U, ww - 4*U, wh - 4*U, 4*U, wg);
-      if (f === 0) drawGoodsRow(c, wx + 5*U, fy + 4*U, ww - 10*U, wh - 8*U, tm, { sz: 13*U });
-      else { c.fillStyle = 'rgba(120,80,40,.22)'; for (let k = 0; k < 3; k++) c.fillRect(wx + 5*U, fy + wh*(k+1)/4, ww - 10*U, 1.6*U);
-        for (let k = 0; k < 6; k++){ if ((k + f*2) % 3 === 0) fillRR(c, wx + 8*U + k*(ww-16*U)/6, fy + 8*U, (ww-16*U)/6 - 4*U, wh*0.4, 2*U, ['#ff8fa9','#ffd54a','#7ff2d6','#9fd3ff'][(k+f)%4]); } }
+      const fy = bodyTop + f*fh + 6*U, whW = fh - 12*U;
+      // 창틀
+      fillRR(c, wx - 2.6*U, fy - 2.6*U, ww + 5.2*U, whW + 5.2*U, 6.5*U, '#fff8e6');
+      strokeRR(c, wx - 2.6*U, fy - 2.6*U, ww + 5.2*U, whW + 5.2*U, 6.5*U, 'rgba(255,255,255,.9)', 1.4*U);
+      fillRR(c, wx, fy, ww, whW, 4.5*U, glassG);
+      c.save(); rrPath(c, wx, fy, ww, whW, 4.5*U); c.clip();
+      const wallG = c.createLinearGradient(0, fy, 0, fy + whW);
+      wallG.addColorStop(0, 'rgba(255,255,255,.55)'); wallG.addColorStop(0.25, 'rgba(255,243,210,.22)'); wallG.addColorStop(1, 'rgba(232,170,90,.24)');
+      c.fillStyle = wallG; c.fillRect(wx, fy, ww, whW);
+      drawShowcase(c, wx, fy, ww, whW, tm, floorSets[f], { cols: 7, rows: 2, padX: 3*U, padY: 3*U });
+      // 유리 반사
+      c.globalAlpha = 0.14; c.fillStyle = '#fff';
+      c.beginPath(); c.moveTo(wx + ww*0.06, fy); c.lineTo(wx + ww*0.16, fy); c.lineTo(wx + ww*0.07, fy + whW); c.lineTo(wx - ww*0.03, fy + whW); c.closePath(); c.fill();
+      c.globalAlpha = 0.08;
+      c.beginPath(); c.moveTo(wx + ww*0.2, fy); c.lineTo(wx + ww*0.24, fy); c.lineTo(wx + ww*0.15, fy + whW); c.lineTo(wx + ww*0.11, fy + whW); c.closePath(); c.fill();
+      c.restore();
+      strokeRR(c, wx, fy, ww, whW, 4.5*U, 'rgba(120,66,150,.35)', 1.2*U);
     }
-    // 자동문
-    fillRR(c, sx + sw*0.72, base - 52*U, sw*0.19, 48*U, 4*U, '#cdeeff'); fillRR(c, sx + sw*0.72 + sw*0.095 - 1*U, base - 52*U, 2*U, 48*U, 0, '#5a6a9a');
+    // 오른쪽 세로 네온 "24H" 사인
+    const nx = wx + ww + 8*U, nw = Math.max(26*U, sx + sw*0.925 - nx), ny = bodyTop + 16*U, nh = 104*U;
+    c.save(); c.shadowColor = '#2ee6d6'; c.shadowBlur = 9*U;
+    fillRR(c, nx, ny, nw, nh, 6*U, '#120c38'); strokeRR(c, nx, ny, nw, nh, 6*U, '#2ee6d6', 1.8*U);
+    c.shadowColor = '#ff6fa5';
+    c.fillStyle = '#6ff6ff'; c.font = '900 ' + Math.round(Math.min(17*U, nw*0.62)) + 'px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('24', nx + nw/2, ny + 28*U);
+    c.fillText('H', nx + nw/2, ny + 52*U);
+    c.fillStyle = '#ffb4d4'; c.font = '800 ' + Math.round(7.5*U) + 'px system-ui,sans-serif';
+    c.fillText('OPEN', nx + nw/2, ny + 78*U);
+    c.fillText(lang === 'en' ? 'MART' : (lang === 'ja' ? 'マート' : '냥멍'), nx + nw/2, ny + 92*U);
+    c.restore();
+    // 1층 입구 띠 + 자동문 (상품 창 아래 · 사람들은 이 앞 통로에 선다)
+    fillRR(c, wx - 2*U, bodyBot + 5*U, ww + 2*U, 12*U, 4*U, '#1b1248');
+    c.fillStyle = '#7ff2d6'; c.font = '800 ' + Math.round(8*U) + 'px Jua, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(lang === 'en' ? 'NYANGMUNG 24H CONVENIENCE' : (lang === 'ja' ? 'ニャンモン 24H コンビニ' : '냥멍 24시 편의점 · OPEN'), wx + ww/2 + 2*U, bodyBot + 11.5*U);
+    fillRR(c, nx + 2*U, bodyBot + 20*U, nw - 4*U, base - 4*U - (bodyBot + 20*U), 3.5*U, '#cdeeff');
+    fillRR(c, nx + nw/2 - 1*U, bodyBot + 20*U, 2*U, base - 4*U - (bodyBot + 20*U), 0, '#5a6a9a');
+    c.fillStyle = 'rgba(120,220,255,.55)'; c.fillRect(nx + 5*U, base - 12*U, nw - 10*U, 4*U);
     // 세로 네온 사인
     c.save(); c.shadowColor = '#ff6fa5'; c.shadowBlur = 16*U;
     fillRR(c, sx + sw*0.015, top + 130*U, 24*U, 112*U, 6*U, '#180f44'); strokeRR(c, sx + sw*0.015, top + 130*U, 24*U, 112*U, 6*U, '#ff6fa5', 2*U);
@@ -2277,8 +3158,9 @@ const Scene = (function(){
       } else if (p.type === 'conf'){
         c.save(); c.translate(p.x, p.y); c.rotate(p.rot || 0); c.fillStyle = p.color; c.fillRect(-p.size*U/2, -p.size*U/4, p.size*U, p.size*U/2); c.restore();
       } else if (p.type === 'text'){
-        c.save(); c.font = '800 ' + Math.round(p.size * U) + 'px Jua, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.lineWidth = 3.5 * U; c.strokeStyle = 'rgba(20,10,50,.75)'; c.strokeText(p.txt, p.x, p.y); c.fillStyle = p.color || '#ffe680'; c.fillText(p.txt, p.x, p.y);
+        c.save(); c.font = '900 ' + Math.round(p.size * U) + 'px Jua, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.lineJoin = 'round'; c.lineWidth = 4.2 * U; c.strokeStyle = 'rgba(22,11,52,.88)'; c.strokeText(p.txt, p.x, p.y);
+        c.fillStyle = p.color || '#ffe680'; c.fillText(p.txt, p.x, p.y);
         c.restore();
       } else if (p.type === 'ring'){
         c.strokeStyle = p.color; c.lineWidth = 3 * U; c.globalAlpha = a * 0.8;
@@ -3396,7 +4278,7 @@ else { init(); installTestHook(); }
 
 
 /* ============================================================
-   냥멍 편의점 제국 v4.0 — 도감·전당 · 꾸미기/펫(사진 WebP 압축) · 환생 3초 연출 · 인증샷 · 설정
+   냥멍 편의점 제국 v4.1 — 도감·전당 · 꾸미기/펫(사진 WebP 압축) · 환생 3초 연출 · 인증샷 · 설정
    ============================================================ */
 
 /* ── 언어 적용 ── */
@@ -4067,7 +4949,7 @@ function buildCertificate(entry, photoImg){
   c.fillStyle = '#ffffff'; c.fillText('“' + t('certTagline') + '”', 540, 1104);
   // 워터마크
   c.fillStyle = 'rgba(200,190,240,.75)'; c.font = '700 22px ' + CERT_FONT;
-  c.fillText('0원 웹게임 · NYANGMUNG MART v4.0 · ' + entry.date, 540, 1308);
+  c.fillText('0원 웹게임 · NYANGMUNG MART v4.1 · ' + entry.date, 540, 1308);
   return cv;
 }
 function saveCanvasPng(canvas, name){
