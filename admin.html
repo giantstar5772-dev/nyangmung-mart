@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex,nofollow">
+<title>냥멍 승인소 · 점장님 전용</title>
+<style>
+  :root { --bg:#120a33; --card:#1e1450; --line:#3a2b7a; --ink:#f4f1ff; --muted:#b9b0e6; --gold:#ffd54a; --mint:#7ff2d6; --red:#ff7a8a; --ok:#43d68f; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--ink); font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
+  body { min-height:100vh; padding: 16px 14px calc(28px + env(safe-area-inset-bottom)); }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 4px 0 2px; letter-spacing:-.02em; }
+  .sub { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; line-height:1.5; }
+  .card { background: var(--card); border:1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+  .row { display:flex; gap:10px; align-items:center; }
+  .row.between { justify-content: space-between; }
+  label { display:block; font-size: 12.5px; color: var(--muted); margin: 10px 0 5px; }
+  input[type=email], input[type=password], input[type=text] { width:100%; height:46px; border-radius: 12px; border:1px solid var(--line); background:#150d3d; color:var(--ink); padding: 0 12px; font-size: 16px; outline:none; }
+  input:focus { border-color: var(--gold); }
+  button { font-family: inherit; }
+  .btn { min-height:46px; border-radius: 12px; border:1px solid var(--line); background:#2a1c66; color:var(--ink); font-size:15px; font-weight:700; padding: 0 16px; cursor:pointer; }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--gold); border-color: var(--gold); color:#231a00; }
+  .btn.ghost { background: transparent; }
+  .btn.reject { background:#3a1730; border-color:#6b2a4a; color:#ffb3c1; }
+  .btn[disabled] { opacity:.45; cursor:default; }
+  .btn.block { width:100%; }
+  .msg { min-height: 20px; font-size: 13px; margin-top: 10px; line-height:1.45; }
+  .msg.err { color: var(--red); }
+  .msg.ok { color: var(--ok); }
+  .pill { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; background:#2a1c66; color: var(--mint); font-weight:700; }
+  .count { font-size: 13px; color: var(--muted); }
+  .empty { text-align:center; color: var(--muted); font-size: 13.5px; padding: 26px 8px; line-height:1.6; }
+  .item { display:flex; gap: 12px; }
+  .ph { width: 92px; height: 92px; flex: 0 0 92px; border-radius: 14px; overflow:hidden; background:#150d3d; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size: 34px; }
+  .ph img { width:100%; height:100%; object-fit: cover; display:block; }
+  .meta { flex:1; min-width:0; }
+  .nick { font-size: 15px; font-weight: 800; overflow-wrap:anywhere; }
+  .title { color: var(--gold); font-size: 13px; font-weight: 700; margin-top: 2px; overflow-wrap:anywhere; }
+  .det { color: var(--muted); font-size: 12px; margin-top: 4px; line-height:1.45; }
+  .acts { display:flex; gap: 8px; margin-top: 12px; }
+  .acts .btn { flex:1; }
+  .rejbox { margin-top: 10px; display:none; gap:8px; }
+  .rejbox.open { display:flex; }
+  .rejbox input { flex:1; height:44px; }
+  .rejbox .btn { min-height:44px; padding: 0 12px; }
+  .badge { display:inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background:#123d2f; color: var(--ok); margin-left: 6px; vertical-align: 2px; }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom: 6px; }
+  .logout { min-height: 36px; padding: 0 12px; font-size: 12.5px; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1>🐱 냥멍 승인소</h1>
+    <button type="button" class="btn ghost logout hidden" id="logoutBtn">로그아웃</button>
+  </div>
+  <p class="sub">점장님 전용 · 참가자가 올린 냥멍 사진을 확인하고 <b>승인</b>하면 전시관·명예의 벽에 공개됩니다. (승인 전에는 아무에게도 보이지 않아요)</p>
+
+  <section class="card" id="loginCard">
+    <label for="email">관리자 이메일</label>
+    <input type="email" id="email" autocomplete="username" placeholder="admin@example.com" inputmode="email">
+    <label for="pw">비밀번호</label>
+    <input type="password" id="pw" autocomplete="current-password" placeholder="비밀번호">
+    <div style="height:12px"></div>
+    <button type="button" class="btn primary block" id="loginBtn">로그인</button>
+    <div class="msg" id="loginMsg"></div>
+  </section>
+
+  <section id="main" class="hidden">
+    <div class="card row between">
+      <div>
+        <div class="count">심사 대기 <b id="pendingCount">0</b>건</div>
+        <div class="hint" id="whoLine"></div>
+      </div>
+      <button type="button" class="btn ghost logout" id="refreshBtn">새로고침</button>
+    </div>
+    <div id="list"></div>
+    <div class="msg" id="mainMsg"></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var CFG = {
+    url: 'https://ovtvemwqozupflqgnhzq.supabase.co',
+    key: 'sb_publishable_FPHeYxOn4Kfk3vhPlqkMmA_6VNjM6EA',   // publishable key (공개용)
+    sessKey: 'nyangmung.admin.session.v1'
+  };
+  var $ = function(id){ return document.getElementById(id); };
+  var sess = null;
+
+  function loadSess(){
+    try { sess = JSON.parse(localStorage.getItem(CFG.sessKey) || 'null'); } catch(e){ sess = null; }
+    if (sess && sess.access_token && sess.expires_at && sess.expires_at < Date.now()) sess = sess;
+    return sess;
+  }
+  function saveSess(){ try { localStorage.setItem(CFG.sessKey, JSON.stringify(sess)); } catch(e){} }
+  function clearSess(){ sess = null; try { localStorage.removeItem(CFG.sessKey); } catch(e){} }
+
+  function msg(el, text, kind){ var e = $(el); e.textContent = text || ''; e.className = 'msg' + (kind ? ' ' + kind : ''); }
+
+  async function refreshToken(){
+    if (!sess || !sess.refresh_token) return false;
+    try {
+      var r = await fetch(CFG.url + '/auth/v1/token?grant_type=refresh_token', {
+        method: 'POST', headers: { 'apikey': CFG.key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: sess.refresh_token })
+      });
+      if (!r.ok) return false;
+      var j = await r.json();
+      sess.access_token = j.access_token; sess.refresh_token = j.refresh_token || sess.refresh_token;
+      sess.expires_at = Date.now() + ((j.expires_in || 3600) * 1000); saveSess();
+      return true;
+    } catch(e){ return false; }
+  }
+  async function api(path, opts, retry){
+    opts = opts || {};
+    var h = Object.assign({ 'apikey': CFG.key, 'Authorization': 'Bearer ' + (sess ? sess.access_token : CFG.key) }, opts.headers || {});
+    var r = await fetch(CFG.url + path, Object.assign({}, opts, { headers: h }));
+    if (r.status === 401 && !retry){ if (await refreshToken()) return api(path, opts, true); }
+    return r;
+  }
+  function encPath(p){ return String(p).split('/').map(encodeURIComponent).join('/'); }
+
+  async function login(){
+    var email = $('email').value.trim(), pw = $('pw').value;
+    if (!email || !pw){ msg('loginMsg', '이메일과 비밀번호를 입력해 주세요.', 'err'); return; }
+    $('loginBtn').disabled = true; msg('loginMsg', '로그인 중…');
+    try {
+      var r = await fetch(CFG.url + '/auth/v1/token?grant_type=password', {
+        method: 'POST', headers: { 'apikey': CFG.key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, password: pw })
+      });
+      if (!r.ok){ msg('loginMsg', '로그인 실패 (' + r.status + ') · 이메일/비밀번호를 확인해 주세요.', 'err'); return; }
+      var j = await r.json();
+      sess = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + ((j.expires_in || 3600) * 1000), uid: j.user && j.user.id, email: email };
+      // 관리자 명단 확인 (RLS: 본인 행만 조회 가능)
+      var chk = await api('/rest/v1/admins?select=user_id&user_id=eq.' + encodeURIComponent(sess.uid));
+      var rows = chk.ok ? await chk.json() : [];
+      if (!rows.length){ clearSess(); msg('loginMsg', '이 계정은 관리자(admins)로 등록돼 있지 않아요.', 'err'); return; }
+      saveSess(); $('pw').value = '';
+      showMain();
+    } catch(e){ msg('loginMsg', '네트워크 오류: ' + (e && e.message || e), 'err'); }
+    finally { $('loginBtn').disabled = false; }
+  }
+
+  function showLogin(){ $('loginCard').classList.remove('hidden'); $('main').classList.add('hidden'); $('logoutBtn').classList.add('hidden'); }
+  function showMain(){ $('loginCard').classList.add('hidden'); $('main').classList.remove('hidden'); $('logoutBtn').classList.remove('hidden'); $('whoLine').textContent = (sess && sess.email) || ''; loadPending(); }
+
+  async function loadPending(){
+    msg('mainMsg', '');
+    $('list').innerHTML = '<div class="card empty">불러오는 중…</div>';
+    try {
+      var r = await api('/rest/v1/pet_titles?status=eq.pending&select=id,user_id,nick,pet_name,pet_kind,photo_path,title_badge,hall_frame,rebirth_count,best_lifetime,created_at&order=created_at.asc&limit=100');
+      if (!r.ok){ $('list').innerHTML = ''; msg('mainMsg', '목록을 불러오지 못했어요 (' + r.status + '). 다시 로그인해 보세요.', 'err'); if (r.status === 401) showLogin(); return; }
+      var rows = await r.json();
+      $('pendingCount').textContent = String(rows.length);
+      if (!rows.length){ $('list').innerHTML = '<div class="card empty">심사 대기 중인 사진이 없어요 🎉<br>새로 올라오면 여기에 나타납니다.</div>'; return; }
+      var html = '';
+      for (var i = 0; i < rows.length; i++){
+        var x = rows[i];
+        html += '<div class="card" data-id="' + x.id + '">' +
+          '<div class="item">' +
+            '<div class="ph" data-ph="' + x.id + '">🐱</div>' +
+            '<div class="meta">' +
+              '<div class="nick">' + esc(x.nick) + ' · ' + esc(x.pet_name) + '</div>' +
+              '<div class="title">' + esc(x.title_badge) + '</div>' +
+              '<div class="det">' + esc(x.pet_kind) + ' · 환생 ' + x.rebirth_count + '회 · 누적 ' + fmt(x.best_lifetime) + '원 · 액자 ' + esc(x.hall_frame) + '</div>' +
+              '<div class="det">' + esc(fmtDate(x.created_at)) + ' 올림</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="acts">' +
+            '<button type="button" class="btn primary" data-act="ok" data-id="' + x.id + '">승인</button>' +
+            '<button type="button" class="btn reject" data-act="no" data-id="' + x.id + '">반려</button>' +
+          '</div>' +
+          '<div class="rejbox" data-rej="' + x.id + '">' +
+            '<input type="text" maxlength="120" placeholder="반려 사유 (선택, 예: 얼굴이 보여요)" data-reason="' + x.id + '">' +
+            '<button type="button" class="btn reject" data-act="no-go" data-id="' + x.id + '">반려 확정</button>' +
+          '</div>' +
+        '</div>';
+      }
+      $('list').innerHTML = html;
+      // 사진 미리보기 (비공개 버킷 서명 URL — 관리자만)
+      rows.forEach(function(x){ loadPreview(x); });
+    } catch(e){ msg('mainMsg', '네트워크 오류: ' + (e && e.message || e), 'err'); }
+  }
+
+  async function loadPreview(x){
+    if (!x.photo_path) return;
+    var box = document.querySelector('[data-ph="' + x.id + '"]'); if (!box) return;
+    try {
+      var r = await api('/storage/v1/object/sign/pet-photos-pending/' + encPath(x.photo_path), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 900 })
+      });
+      if (!r.ok){ box.textContent = '🖼️'; return; }
+      var j = await r.json();
+      if (j && j.signedURL){
+        var img = document.createElement('img'); img.alt = x.pet_name || 'photo';
+        img.src = CFG.url + j.signedURL;
+        img.onerror = function(){ box.textContent = '🖼️'; };
+        box.innerHTML = ''; box.appendChild(img);
+      }
+    } catch(e){}
+  }
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]; }); }
+  function fmt(n){ return Number(n || 0).toLocaleString('ko-KR'); }
+  function fmtDate(iso){ if (!iso) return ''; var d = new Date(iso); if (isNaN(d)) return iso; return d.toLocaleString('ko-KR', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }); }
+
+  async function approve(id, btn){
+    var card = btn.closest('.card');
+    var row = null;
+    // 카드에서 정보 읽기보다 서버에서 다시 가져온다
+    var r0 = await api('/rest/v1/pet_titles?status=eq.pending&id=eq.' + id + '&select=id,photo_path,nick,pet_name,title_badge');
+    if (r0.ok){ var a = await r0.json(); row = a[0] || null; }
+    if (!row){ msg('mainMsg', '이미 처리된 항목이에요.', 'err'); loadPending(); return; }
+    card.querySelectorAll('button').forEach(function(b){ b.disabled = true; });
+    msg('mainMsg', '승인 처리 중…');
+    try {
+      var path = row.photo_path;
+      // ① 비공개 버킷의 원본을 받아 온다
+      var dl = await api('/storage/v1/object/authenticated/pet-photos-pending/' + encPath(path));
+      if (!dl.ok) throw new Error('사진 내려받기 실패 ' + dl.status);
+      var blob = await dl.blob();
+      // ② 공개 버킷에 올린다 (관리자만 가능)
+      var up = await api('/storage/v1/object/pet-photos-public/' + encPath(path), {
+        method: 'POST', headers: { 'Content-Type': blob.type || 'image/webp', 'x-upsert': 'true', 'cache-control': '3600' }, body: blob
+      });
+      if (!up.ok) throw new Error('사진 공개 업로드 실패 ' + up.status);
+      // ③ 상태를 approved 로 (관리자만)
+      var ap = await api('/rest/v1/rpc/approve_pet_title', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: Number(id) })
+      });
+      if (!ap.ok) throw new Error('승인 RPC 실패 ' + ap.status);
+      // ④ 비공개 버킷 원본 정리 (실패해도 승인은 완료)
+      await api('/storage/v1/object/pet-photos-pending', {
+        method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [path] })
+      }).catch(function(){});
+      msg('mainMsg', '✅ 승인 완료 — 전시관·명예의 벽에 공개됐어요.', 'ok');
+      loadPending();
+    } catch(e){
+      msg('mainMsg', '승인 실패: ' + (e && e.message || e), 'err');
+      card.querySelectorAll('button').forEach(function(b){ b.disabled = false; });
+    }
+  }
+
+  async function reject(id, reason, btn){
+    var card = btn.closest('.card');
+    card.querySelectorAll('button, input').forEach(function(b){ b.disabled = true; });
+    msg('mainMsg', '반려 처리 중…');
+    try {
+      var rr = await api('/rest/v1/rpc/reject_pet_title', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: Number(id), p_reason: String(reason || '') })
+      });
+      if (!rr.ok) throw new Error('반려 실패 ' + rr.status);
+      msg('mainMsg', '반려 처리했어요.', 'ok');
+      loadPending();
+    } catch(e){
+      msg('mainMsg', '반려 실패: ' + (e && e.message || e), 'err');
+      card.querySelectorAll('button, input').forEach(function(b){ b.disabled = false; });
+    }
+  }
+
+  document.addEventListener('click', function(ev){
+    var t = ev.target.closest('[data-act]'); if (!t) return;
+    var act = t.dataset.act, id = t.dataset.id;
+    if (act === 'ok') approve(id, t);
+    else if (act === 'no'){ var box = document.querySelector('[data-rej="' + id + '"]'); if (box) box.classList.toggle('open'); }
+    else if (act === 'no-go'){ var inp = document.querySelector('[data-reason="' + id + '"]'); reject(id, inp ? inp.value : '', t); }
+  });
+  $('loginBtn').addEventListener('click', login);
+  $('pw').addEventListener('keydown', function(e){ if (e.key === 'Enter') login(); });
+  $('refreshBtn').addEventListener('click', loadPending);
+  $('logoutBtn').addEventListener('click', function(){ clearSess(); showLogin(); msg('loginMsg', '로그아웃했어요.'); });
+
+  (async function init(){
+    loadSess();
+    if (sess && sess.access_token){
+      if (sess.expires_at && sess.expires_at < Date.now() + 60000){ if (!(await refreshToken())){ clearSess(); showLogin(); return; } }
+      var chk = await api('/rest/v1/admins?select=user_id&user_id=eq.' + encodeURIComponent(sess.uid || ''));
+      var rows = chk.ok ? await chk.json() : [];
+      if (rows.length){ showMain(); return; }
+      clearSess();
+    }
+    showLogin();
+  })();
+})();
+</script>
+</body>
+</html>

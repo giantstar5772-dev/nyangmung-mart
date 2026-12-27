@@ -815,11 +815,13 @@ const I18N = {
     petNameLabel: '반려동물 이름', petNamePh: '치즈', kindCat: '고양이', kindDog: '강아지',
     consentLabel: '내가 찍은 사진이며 공개에 동의합니다 (필수)',
     privacyNote: '이 사진은 먼저 이 기기(브라우저)에만 저장돼요. 384px WebP로 압축하고 위치정보(EXIF)를 지운 뒤 저장하며, 온라인 연결을 켠 경우에만 심사 중 → 관리자 승인을 거쳐 공개됩니다. 언제든 삭제할 수 있어요.',
+    privacyNoteOnline: '사진은 이 기기에서 384px WebP로 압축되고 위치정보(EXIF)를 지운 뒤, 공개 동의 시 온라인 심사함(비공개)에 올라가요. 점장님 승인 후에만 전시관·명예의 벽에 공개되고, 승인 전에는 올린 나만 볼 수 있어요. 언제든 삭제할 수 있어요.',
     uploadBtn: '내 반려동물 사진 올리기', removeBtn: '사진 지우기', seeMyTitle: '마이 타이틀 보기 →',
     langLabel: '언어', soundLabel: '효과음', saveCodeLabel: '저장 코드 (기기 옮기기·백업)',
     exportBtn: '내보내기', importBtn: '불러오기', saveCodePh: 'NM4-...',
     resetLabel: '처음부터 다시 시작', resetBtn: '초기화',
     verLine: '냥멍 편의점 제국 v4.0 · 0원 오프라인 웹게임 · 서버 전송 없음',
+    verLineOnline: '냥멍 편의점 제국 v4.0 · 무료 · 온라인 타이틀 전당 (점장님 승인제)',
 
     stageLv: 'Lv.{n}',
     affordable: '구매 가능!', lockedAt: '{stage}에서 해금', ownedN: '보유 {n}',
@@ -856,12 +858,18 @@ const I18N = {
     hiredToast: '🤝 {name} 고용 완료!', builtToast: '🏗️ {name} 완성!', milestoneToast: '{name} {n}개 달성! 매출 ×2',
     stageGoalDone: '완료!', tapCombo: '{n} 콤보!', collectionBonusToast: '도감 수집 보너스 +{pct}%',
     mtCrownLabel: '👑 종합 1위 스포트라이트', mtLocalNote: '오프라인 로컬 모드 · 이 기기에만 저장',
+    mtLocalNoteOnline: '온라인 연결됨 · 승인된 타이틀은 전시관·명예의 벽에 공개',
+    onlineTop: '🌐 온라인 1위: {name} · {title}',
+    onlineFail: '온라인 연결이 잠시 안 돼요 (오프라인 예시로 표시)',
     mtHead: '우리 집 {name}, 편의점 제국 {title} 등극',
     mtEmptyHead: '아직 우리 집 반려동물이 없어요', mtEmptySub: '사진을 올리면 메인 타이틀에 걸려요',
     mtCtaUpload: '🐾 내 반려동물 올리고 1위 뺏기', mtCtaChange: '사진 바꾸기',
     mtStatRebirths: '환생', mtStatBest: '최고 매출', mtStatNick: '점장 닉네임',
     showWeekly: '주간', showNew: '신규', showRandom: '랜덤',
     scNote: '오프라인 예시 랭커예요. 온라인 연결 시 실제 참가자로 바뀌어요.',
+    scNoteOnline: '실제 참가자가 올린 승인된 타이틀이에요. (이 기기 기록 포함)',
+    scNoteEmpty: '아직 승인된 참가자 타이틀이 없어요. 내 냥멍을 올려 첫 자리를 차지해 보세요!',
+    wallNoteOnline: '승인된 참가자 타이틀과 내 기록이 함께 박제돼요.',
     scBadge: '환생 {n}회 · 매출 {m}', scMySlot: '내 자리', scMySlotSub: '환생하면 여기에 박제돼요',
     wallTitle: '환생 영구 전당 · 명예의 벽', wallNote: '환생할 때마다 영구 타이틀로 박제돼요. 액자 등급은 환생할수록 화려해져요.',
     wallEmpty: '+ 내 냥멍 박제하기', wallEmptySub: '환생하면 명예의 벽에 걸려요',
@@ -906,11 +914,13 @@ const I18N = {
     petNameLabel: 'Pet name', petNamePh: 'Cheese', kindCat: 'Cat', kindDog: 'Dog',
     consentLabel: 'This is my own photo and I agree to share it (required)',
     privacyNote: 'This photo is stored on this device (browser) first. It is compressed to a 384px WebP with location data (EXIF) stripped, and only if online mode is enabled does it go through pending → admin approval before being shown. You can delete it anytime.',
+    privacyNoteOnline: 'The photo is compressed to a 384px WebP with location data (EXIF) stripped on this device, then uploaded to a private review bucket when you consent. Only after the manager approves does it appear in the Showcase and Wall of Fame — until then only you can see it. You can delete it anytime.',
     uploadBtn: 'Upload my pet photo', removeBtn: 'Remove photo', seeMyTitle: 'See My Title →',
     langLabel: 'Language', soundLabel: 'Sound', saveCodeLabel: 'Save code (backup / move device)',
     exportBtn: 'Export', importBtn: 'Import', saveCodePh: 'NM4-...',
     resetLabel: 'Start over', resetBtn: 'Reset',
     verLine: 'NyangMung Mart Empire v4.0 · Free offline web game · Nothing sent to a server',
+    verLineOnline: 'NyangMung Mart Empire v4.0 · Free · Online Title Hall (manager-approved)',
 
     stageLv: 'Lv.{n}',
     affordable: 'Buy now!', lockedAt: 'Unlocks at {stage}', ownedN: 'Owned {n}',
@@ -947,12 +957,18 @@ const I18N = {
     hiredToast: '🤝 {name} hired!', builtToast: '🏗️ {name} built!', milestoneToast: '{name} x{n}! Sales ×2',
     stageGoalDone: 'Done!', tapCombo: '{n} combo!', collectionBonusToast: 'Album bonus +{pct}%',
     mtCrownLabel: '👑 #1 Spotlight', mtLocalNote: 'Offline local mode · saved on this device only',
+    mtLocalNoteOnline: 'Online connected · approved titles appear in the Showcase and Wall of Fame',
+    onlineTop: '🌐 Online #1: {name} · {title}',
+    onlineFail: 'Online is unavailable right now (showing offline examples)',
     mtHead: 'Our {name} is crowned {title} of the Mart Empire!',
     mtEmptyHead: "Your pet isn't on the title yet", mtEmptySub: 'Upload a photo to put it on the main title',
     mtCtaUpload: '🐾 Upload my pet and take #1', mtCtaChange: 'Change photo',
     mtStatRebirths: 'Rebirths', mtStatBest: 'Best sales', mtStatNick: 'Manager nick',
     showWeekly: 'Weekly', showNew: 'Newcomer', showRandom: 'Random',
     scNote: 'These are offline example rankers. Real players appear when online.',
+    scNoteOnline: 'Approved titles from real players (plus this device’s records).',
+    scNoteEmpty: 'No approved player titles yet. Upload your pet and take the first spot!',
+    wallNoteOnline: 'Approved player titles are enshrined here alongside your own records.',
     scBadge: 'Rebirth {n} · Sales {m}', scMySlot: 'My spot', scMySlotSub: 'Enshrined here after a rebirth',
     wallTitle: 'Rebirth Hall · Wall of Fame', wallNote: 'Every rebirth enshrines a permanent title. Frames get fancier with each rebirth.',
     wallEmpty: '+ Enshrine my pet', wallEmptySub: 'Rebirth to hang your pet on the wall',
@@ -997,11 +1013,13 @@ const I18N = {
     petNameLabel: 'ペットの名前', petNamePh: 'チーズ', kindCat: '猫', kindDog: '犬',
     consentLabel: '自分で撮った写真で、公開に同意します（必須）',
     privacyNote: 'この写真はまずこの端末（ブラウザ）にだけ保存されます。384px WebPに圧縮し位置情報（EXIF）を消してから保存し、オンライン接続を有効にした場合のみ「審査中 → 管理者承認」を経て公開されます。いつでも削除できます。',
+    privacyNoteOnline: '写真はこの端末で384px WebPに圧縮し位置情報（EXIF）を消してから、公開に同意するとオンライン審査用（非公開）へアップロードされます。店長の承認後にのみ展示館・名誉の壁へ公開され、承認前はアップロードした本人だけが見られます。いつでも削除できます。',
     uploadBtn: 'ペットの写真をアップロード', removeBtn: '写真を削除', seeMyTitle: 'マイタイトルを見る →',
     langLabel: '言語', soundLabel: '効果音', saveCodeLabel: 'セーブコード（バックアップ・機種変更）',
     exportBtn: '書き出し', importBtn: '読み込み', saveCodePh: 'NM4-...',
     resetLabel: '最初からやり直す', resetBtn: 'リセット',
     verLine: 'ニャンモン コンビニ帝国 v4.0 · 0円オフラインWebゲーム · サーバー送信なし',
+    verLineOnline: 'ニャンモン コンビニ帝国 v4.0 · 無料 · オンラインタイトル殿堂（店長承認制）',
 
     stageLv: 'Lv.{n}',
     affordable: '買える！', lockedAt: '{stage}で解放', ownedN: '所持 {n}',
@@ -1038,12 +1056,18 @@ const I18N = {
     hiredToast: '🤝 {name} 雇用完了！', builtToast: '🏗️ {name} 完成！', milestoneToast: '{name} {n}個達成！売上×2',
     stageGoalDone: '完了！', tapCombo: '{n}コンボ！', collectionBonusToast: '図鑑ボーナス +{pct}%',
     mtCrownLabel: '👑 総合1位スポットライト', mtLocalNote: 'オフラインローカルモード · この端末のみ保存',
+    mtLocalNoteOnline: 'オンライン接続中 · 承認されたタイトルは展示館・名誉の壁に公開',
+    onlineTop: '🌐 オンライン1位: {name} · {title}',
+    onlineFail: 'オンラインに接続できません（オフライン例を表示）',
     mtHead: 'うちの{name}、コンビニ帝国「{title}」に即位！',
     mtEmptyHead: 'まだうちの子がいません', mtEmptySub: '写真を上げるとメインタイトルに飾られます',
     mtCtaUpload: '🐾 うちの子を上げて1位を奪う', mtCtaChange: '写真を変更',
     mtStatRebirths: '転生', mtStatBest: '最高売上', mtStatNick: '店長ニック',
     showWeekly: '週間', showNew: '新規', showRandom: 'ランダム',
     scNote: 'オフラインの例示ランカーです。オンライン接続で実際の参加者に変わります。',
+    scNoteOnline: '実際の参加者が投稿した承認済みタイトルです（この端末の記録を含む）。',
+    scNoteEmpty: 'まだ承認された参加者タイトルはありません。あなたのペットを投稿して最初の席に！',
+    wallNoteOnline: '承認された参加者タイトルと自分の記録が一緒に飾られます。',
     scBadge: '転生{n}回 · 売上{m}', scMySlot: '私の席', scMySlotSub: '転生するとここに飾られます',
     wallTitle: '転生永久殿堂 · 名誉の壁', wallNote: '転生するたびに永久タイトルとして飾られます。フレームは転生ごとに豪華に。',
     wallEmpty: '+ うちの子を飾る', wallEmptySub: '転生すると名誉の壁に掛かります',
@@ -2885,7 +2909,7 @@ function openSheet(id){
   requestAnimationFrame(function(){ el.classList.add('open'); bd.classList.add('show'); });
   if (id === 'expand') renderExpand();
   else if (id === 'pet') renderPetSheet();
-  else if (id === 'hall') renderHall();
+  else if (id === 'hall'){ if (typeof refreshOnline === 'function') refreshOnline(true); renderHall(); }
   else if (id === 'settings') renderSettings();
   sfx.click();
 }
@@ -3382,7 +3406,8 @@ function applyStaticText(){
   document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-ph]').forEach(function(el){ el.setAttribute('placeholder', t(el.dataset.i18nPh)); });
   document.querySelectorAll('[data-i18n-aria]').forEach(function(el){ el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
-  const vl = $('verLine'); if (vl) vl.textContent = t('verLine');
+  const vl = $('verLine'); if (vl) vl.textContent = t(onlineActive() ? 'verLineOnline' : 'verLine');
+  const pn = document.querySelector('[data-i18n="privacyNote"]'); if (pn) pn.textContent = t(onlineActive() ? 'privacyNoteOnline' : 'privacyNote');
   paintUi(true);
   if (G.openSheetId) refreshOpenSheet();
 }
@@ -3466,6 +3491,36 @@ async function compressPetPhoto(file){
   const thumbUrl = tBlob ? await blobToDataUrl(tBlob) : dataUrl;
   return { dataUrl: dataUrl, thumbUrl: thumbUrl, bytes: blob.size, w: out, h: out, type: blob.type || 'image/webp' };
 }
+/* ── 온라인 연결 상태 (Supabase · 승인된 타이틀만) ── */
+function onlineActive(){
+  return !!(window.NYANG_ONLINE_ADAPTER && NYANG_ONLINE_ADAPTER.isReady && NYANG_ONLINE_ADAPTER.isReady());
+}
+function escHtml(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; });
+}
+function onlineEntries(){
+  if (!onlineActive()) return [];
+  const rows = (G.online && G.online.rows) || [];
+  return rows.map(function(r, i){
+    return { id: r.id, mine: false, online: true, name: r.name || '', ic: r.ic || '🐱', title: r.title || '',
+      rebirths: r.rebirths || 1, best: Number(r.best) || 0, date: r.date || '', frame: r.frame || 'basic', photo: r.photo || null };
+  });
+}
+function refreshOnline(force){
+  if (!onlineActive()) return;
+  if (!G.online) G.online = { loaded: false, loading: false, rows: [], err: '' };
+  if (G.online.loading) return;
+  if (G.online.loaded && !force) return;
+  G.online.loading = true;
+  NYANG_ONLINE_ADAPTER.fetchApproved().then(function(rows){
+    const changed = JSON.stringify(rows) !== JSON.stringify(G.online.rows);
+    G.online.rows = rows; G.online.loaded = true; G.online.err = ''; G.online.loading = false;
+    if (changed && G.openSheetId === 'hall'){ try { renderHall(); } catch(e){} }
+  }).catch(function(e){
+    G.online.loading = false; G.online.loaded = true; G.online.err = String((e && e.message) || e);
+    if (G.openSheetId === 'hall'){ try { renderHall(); } catch(e2){} }
+  });
+}
 async function processPetFile(file){
   try {
     const res = await compressPetPhoto(file);
@@ -3486,7 +3541,7 @@ async function processPetFile(file){
     toast(t('photoSaved'));
     renderPetSheet();
     paintUi(true);
-    if (online){ try { await NYANG_ONLINE_ADAPTER.submitTitle(petInfo); } catch(e){} }
+    if (online){ try { await NYANG_ONLINE_ADAPTER.submitTitle(petInfo); refreshOnline(true); } catch(e){ try { toast(t('onlineFail')); } catch(e2){} } }
   } catch(e){
     toast(t('photoBad'));
   }
@@ -3625,30 +3680,39 @@ function renderTitleTab(){
     '<div class="mt-crown">👑</div>' +
     '<div class="mt-photo">' + (hasP ? '<img id="mtPhotoImg" alt="">' : '<canvas id="mtAvatar" width="264" height="264"></canvas>') + '</div>' +
     '<div class="mt-head">' + (hasP ? t('mtHead', { name: petDisplayName(), title: titleOfCurrent() }) : t('mtEmptyHead')) + '</div>' +
-    '<div class="mt-sub">' + (hasP ? t('mtCrownLabel') + ' · ' + t('mtLocalNote') : t('mtEmptySub')) + '</div>' +
+    '<div class="mt-sub">' + (hasP ? t('mtCrownLabel') + ' · ' + t(onlineActive() ? 'mtLocalNoteOnline' : 'mtLocalNote') : t('mtEmptySub')) + '</div>' +
+    onlineTopLine() +
     '<div class="mt-stats">' +
       '<div class="mt-stat"><small>' + t('mtStatRebirths') + '</small><b>' + S.rebirths + '</b></div>' +
       '<div class="mt-stat"><small>' + t('mtStatBest') + '</small><b>' + fmtShort(Math.max(S.bestLifetime, S.lifetime)) + t('won') + '</b></div>' +
       '<div class="mt-stat"><small>' + t('mtStatNick') + '</small><b>' + nickOf() + '</b></div>' +
     '</div></div>' +
     '<button type="button" class="mt-cta" data-hall-act="goto-pet">' + (hasP ? t('mtCtaChange') : t('mtCtaUpload')) + '</button>' +
-    '<p class="wall-note" style="text-align:center;margin-top:8px;">' + t('mtLocalNote') + '</p>';
+    '<p class="wall-note" style="text-align:center;margin-top:8px;">' + t(onlineActive() ? 'mtLocalNoteOnline' : 'mtLocalNote') + '</p>';
   $('hallTitleTab').innerHTML = h;
   if (hasP){ const im = $('mtPhotoImg'); if (im) im.src = petInfo.img; }
   else { const cv = $('mtAvatar'); if (cv) Scene.renderAvatar(cv, { spec: ownerSpecFor(petKind()), pose: 'joy' }); }
 }
 
+/* 마이 타이틀: 온라인 1위 실시간 한 줄 */
+function onlineTopLine(){
+  const onl = onlineEntries();
+  if (!onl.length) return '';
+  const top = onl.slice().sort(function(a, b){ return (b.rebirths - a.rebirths) || (b.best - a.best); })[0];
+  return '<div class="mt-sub" style="color:#7ff2d6;">' + t('onlineTop', { name: escHtml(top.name), title: escHtml(top.title) }) + '</div>';
+}
 /* ── 전시관 탭 (주간/신규/랜덤 로테이션 — 1위 독식 방지) ── */
 function showcaseList(cat){
   const mine = S.hall.map(function(he){
     return { mine: true, name: he.name, ic: he.kind === 'dog' ? '🐶' : '🐱', title: he.title, rebirths: he.rebirths, best: he.lifetime, date: he.date, frame: he.frame, photo: he.photo };
   });
-  const rivals = RIVALS.map(function(r){
+  const onl = onlineEntries();
+  const rivals = onl.length ? onl : RIVALS.map(function(r){
     return { mine: false, name: r.name, ic: r.ic, title: Lt(r.title), rebirths: r.rebirths, best: r.best, date: r.date, frame: r.frame, isNew: r.isNew };
   });
   let list;
   if (cat === 'weekly') list = rivals.concat(mine).sort(function(a, b){ return (b.rebirths - a.rebirths) || (b.best - a.best); });
-  else if (cat === 'newcomer') list = mine.concat(rivals.filter(function(r){ return r.isNew; })).sort(function(a, b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+  else if (cat === 'newcomer') list = mine.concat(rivals.filter(function(r){ return r.online || r.isNew; })).sort(function(a, b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
   else {
     const seed = Math.floor(Date.now() / 60000);
     list = mine.concat(rivals).slice().sort(function(a, b){ return (hashStr(a.name + seed) - hashStr(b.name + seed)); });
@@ -3666,9 +3730,14 @@ function renderShowcase(){
     '<button class="show-chip' + (G.showCat === 'newcomer' ? ' is-on' : '') + '" data-hall-act="showcat" data-cat="newcomer" type="button">' + t('showNew') + '</button>' +
     '<button class="show-chip' + (G.showCat === 'random' ? ' is-on' : '') + '" data-hall-act="showcat" data-cat="random" type="button">' + t('showRandom') + '</button>' +
     '</div><div class="showcase" id="showCard"></div>' +
-    '<p class="wall-note" style="text-align:center;">' + t('scNote') + '</p>';
+    '<p class="wall-note" style="text-align:center;">' + onlineNote() + '</p>';
   $('hallShowcase').innerHTML = h;
   renderShowcaseCard();
+}
+function onlineNote(){
+  if (!onlineActive()) return t('scNote');
+  if (G.online && G.online.err) return t('onlineFail');
+  return onlineEntries().length ? t('scNoteOnline') : t('scNoteEmpty');
 }
 function renderShowcaseCard(){
   const el = $('showCard'); if (!el) return;
@@ -3683,11 +3752,11 @@ function renderShowcaseCard(){
   } else {
     const e = list[idx];
     const dots = '<div class="sc-dots">' + Array.from({ length: total }).map(function(_, i){ return '<i class="' + (i === idx ? 'on' : '') + '"></i>'; }).join('') + '</div>';
-    h = '<div class="sc-card"><div class="sc-ava">' + (e.photo ? '<img src="' + e.photo + '" alt="">' : e.ic) + '</div>' +
-      '<div class="sc-name">' + e.name + (e.mine ? ' <small style="color:#7ff2d6;">· ' + t('scMySlot') + '</small>' : '') + '</div>' +
-      '<div class="sc-title">' + e.title + '</div>' +
+    h = '<div class="sc-card"><div class="sc-ava">' + (e.photo ? '<img src="' + escHtml(e.photo) + '" alt="" onerror="this.style.display=&quot;none&quot;">' : e.ic) + '</div>' +
+      '<div class="sc-name">' + escHtml(e.name) + (e.mine ? ' <small style="color:#7ff2d6;">· ' + t('scMySlot') + '</small>' : '') + '</div>' +
+      '<div class="sc-title">' + escHtml(e.title) + '</div>' +
       '<div class="sc-badge">' + t('scBadge', { n: e.rebirths, m: fmtShort(e.best) }) + '</div>' +
-      '<div class="sc-badge" style="background:none;border:0;color:#a79bdb;">' + (FRAMES[e.frame] ? FRAMES[e.frame].ic + ' ' + Lt(FRAMES[e.frame].name) : '') + ' · ' + e.date + '</div>' +
+      '<div class="sc-badge" style="background:none;border:0;color:#a79bdb;">' + (FRAMES[e.frame] ? FRAMES[e.frame].ic + ' ' + Lt(FRAMES[e.frame].name) : '') + ' · ' + escHtml(e.date) + '</div>' +
       dots + '</div>';
   }
   el.innerHTML = h;
@@ -3706,7 +3775,10 @@ function wallEntries(){
   const mine = S.hall.map(function(he, i){
     return { mine: true, idx: i, name: he.name, ic: (he.kind === 'dog' ? '🐶' : '🐱'), title: he.title, rebirths: he.rebirths, lifetime: he.lifetime, date: he.date, frame: he.frame, photo: he.photo, kind: he.kind };
   });
-  const rivals = RIVALS.map(function(r){
+  const onl = onlineEntries();
+  const rivals = onl.length ? onl.map(function(r){
+    return { mine: false, online: true, name: r.name, ic: r.ic, title: r.title, rebirths: r.rebirths, lifetime: r.best, date: r.date, frame: r.frame, photo: r.photo, kind: 'cat' };
+  }) : RIVALS.map(function(r){
     return { mine: false, name: r.name, ic: r.ic, title: Lt(r.title), rebirths: r.rebirths, lifetime: r.best, date: r.date, frame: r.frame, photo: null };
   });
   const list = mine.concat(rivals).slice(0, 12);
@@ -3720,15 +3792,15 @@ function renderWall(){
     const fr = FRAMES[e.frame] || FRAMES.basic;
     h += '<button type="button" class="polaroid' + (e.mine ? ' me' : '') + '" data-hall-act="zoom" data-widx="' + i + '">' +
       (e.frame && e.frame !== 'basic' ? '<span class="frame-ribbon" aria-hidden="true">' + fr.ic + '</span>' : '') +
-      '<div class="p-ph">' + (e.photo ? '<img src="' + e.photo + '" alt="">' : (e.ic || '🐱')) + '</div>' +
-      '<div class="p-name">' + e.name + '</div>' +
-      '<div class="p-title">' + e.title + '</div>' +
-      '<div class="p-date">' + e.date + '</div></button>';
+      '<div class="p-ph">' + (e.photo ? '<img src="' + escHtml(e.photo) + '" alt="" onerror="this.style.display=&quot;none&quot;">' : (e.ic || '🐱')) + '</div>' +
+      '<div class="p-name">' + escHtml(e.name) + '</div>' +
+      '<div class="p-title">' + escHtml(e.title) + '</div>' +
+      '<div class="p-date">' + escHtml(e.date) + '</div></button>';
   });
   for (let i = list.length; i < 12; i++){
     h += '<button type="button" class="polaroid empty" data-hall-act="enshrine"><span class="plus">＋</span>' + t('wallEmpty') + '<br>' + t('wallEmptySub') + '</button>';
   }
-  h += '</div><p class="wall-note">' + t('wallNote') + '</p></div>';
+  h += '</div><p class="wall-note">' + t(onlineEntries().length ? 'wallNoteOnline' : 'wallNote') + '</p></div>';
   $('hallWall').innerHTML = h;
   renderWallRebirthCard();
 }
@@ -3754,10 +3826,10 @@ function openWallZoom(i){
   const fr = FRAMES[e.frame] || FRAMES.basic;
   const eligible = S.lifetime >= REBIRTH_MIN;
   let h = '';
-  if (e.photo) h += '<img src="' + e.photo + '" alt="" style="display:block;width:132px;height:132px;border-radius:50%;object-fit:cover;margin:0 auto 6px;border:4px solid #ffd54a;box-shadow:0 0 22px rgba(255,213,74,.5);">';
+  if (e.photo) h += '<img src="' + escHtml(e.photo) + '" alt="" style="display:block;width:132px;height:132px;border-radius:50%;object-fit:cover;margin:0 auto 6px;border:4px solid #ffd54a;box-shadow:0 0 22px rgba(255,213,74,.5);">';
   else h += '<div style="text-align:center;font-size:58px;line-height:1.1;">' + (e.ic || '🐱') + '</div>';
-  h += '<h3>' + e.name + '</h3><p class="m-desc" style="color:#ffe680;font-weight:800;">' + e.title + '</p>' +
-    '<div class="m-list" style="text-align:center;">' + fr.ic + ' ' + Lt(fr.name) + ' · ' + t('scBadge', { n: e.rebirths, m: fmtShort(e.lifetime) }) + '<br>' + e.date + '</div>' +
+  h += '<h3>' + escHtml(e.name) + '</h3><p class="m-desc" style="color:#ffe680;font-weight:800;">' + escHtml(e.title) + '</p>' +
+    '<div class="m-list" style="text-align:center;">' + fr.ic + ' ' + Lt(fr.name) + ' · ' + t('scBadge', { n: e.rebirths, m: fmtShort(e.lifetime) }) + '<br>' + escHtml(e.date) + '</div>' +
     '<div class="m-actions">';
   if (eligible) h += '<button class="btn primary" type="button" data-mact="zoom-rebirth">' + t('rbBtn') + '</button>';
   else if (!S.hasPhoto) h += '<button class="btn primary" type="button" data-mact="zoom-pet">' + t('mtCtaUpload') + '</button>';
@@ -4036,7 +4108,7 @@ function renderSettings(){
   document.querySelectorAll('.lang-switch button').forEach(function(b){ b.classList.toggle('is-on', b.dataset.lang === lang); });
   const tg = $('sfxToggle');
   if (tg){ tg.setAttribute('aria-pressed', sfx.isOn() ? 'true' : 'false'); tg.textContent = sfx.isOn() ? '🔊' : '🔇'; }
-  const vl = $('verLine'); if (vl) vl.textContent = t('verLine');
+  const vl = $('verLine'); if (vl) vl.textContent = t(onlineActive() ? 'verLineOnline' : 'verLine');
 }
 function encodeSave(){
   const bytes = new TextEncoder().encode(JSON.stringify(S));
@@ -4108,10 +4180,11 @@ function bindSettings(){
    ════════════════════════════════════════════════════════════ */
 window.NYANG_ONLINE_ADAPTER = {
   version: 2,
-  enabled: false,            // ← 기본 꺼짐. 켜기 전까지 완전 오프라인.
-  supabaseUrl: '',           // 예: 'https://xxxx.supabase.co'
-  anonKey: '',
-  _token: null, _uid: null,
+  enabled: true,             // 2026-12-27 온라인 연결: Supabase 무료 프로젝트 (0원)
+  supabaseUrl: 'https://ovtvemwqozupflqgnhzq.supabase.co',
+  anonKey: 'sb_publishable_FPHeYxOn4Kfk3vhPlqkMmA_6VNjM6EA',   // publishable key (공개용 · anon role, RLS가 보호)
+  _token: null, _uid: null, _refresh: null, _exp: 0,
+  _sessKey: 'nyangmung.online.session.v1',   // 이 기기의 익명 세션(같은 익명 uid 유지 → 심사 중 내 사진·삭제 가능)
   isReady: function(){ return !!(this.enabled && this.supabaseUrl && this.anonKey); },
   status: function(){ return this.isReady() ? 'online-ready' : 'offline'; },
   _headers: function(extra){
@@ -4122,16 +4195,36 @@ window.NYANG_ONLINE_ADAPTER = {
     return h;
   },
   _base: function(){ return String(this.supabaseUrl).replace(/\/+$/, ''); },
-  /* ① 익명 로그인 (Supabase Anonymous Sign-in, 무료) */
+  _saveSession: function(){
+    try { localStorage.setItem(this._sessKey, JSON.stringify({ access_token: this._token, refresh_token: this._refresh, uid: this._uid, exp: this._exp })); } catch(e){}
+  },
+  _loadSession: function(){
+    try {
+      const s = JSON.parse(localStorage.getItem(this._sessKey) || 'null');
+      if (s && s.access_token && s.uid){ this._token = s.access_token; this._refresh = s.refresh_token || null; this._uid = s.uid; this._exp = s.exp || 0; }
+    } catch(e){}
+  },
+  _applyAuth: function(j){
+    if (!j || !j.access_token) throw new Error('no-token');
+    this._token = j.access_token; this._refresh = j.refresh_token || this._refresh; this._uid = (j.user && j.user.id) || this._uid;
+    this._exp = Date.now() + ((j.expires_in || 3600) * 1000); this._saveSession();
+    return { uid: this._uid };
+  },
+  /* ① 익명 로그인 (Supabase Anonymous Sign-in, 무료) — 같은 기기는 익명 uid 재사용/자동 갱신 */
   async ensureAuth(){
     if (!this.isReady()) throw new Error('offline');
-    if (this._token && this._uid) return { uid: this._uid };
+    if (!this._token) this._loadSession();
+    if (this._token && this._uid && this._exp > Date.now() + 60000) return { uid: this._uid };
+    if (this._refresh){
+      try {
+        const r = await fetch(this._base() + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: this._headers(), body: JSON.stringify({ refresh_token: this._refresh }) });
+        if (r.ok) return this._applyAuth(await r.json());
+      } catch(e){}
+      this._refresh = null;
+    }
     const r = await fetch(this._base() + '/auth/v1/signup', { method: 'POST', headers: this._headers(), body: '{}' });
     if (!r.ok) throw new Error('auth ' + r.status);
-    const j = await r.json();
-    this._token = j.access_token || null; this._uid = (j.user && j.user.id) || null;
-    if (!this._token) throw new Error('no-token');
-    return { uid: this._uid };
+    return this._applyAuth(await r.json());
   },
   /* ② 비공개 버킷에 WebP 업로드 + pending 행 등록 (Blob은 이미 384px·EXIF 제거본) */
   async submitTitle(pet){
@@ -4147,9 +4240,9 @@ window.NYANG_ONLINE_ADAPTER = {
     });
     if (!up.ok) throw new Error('upload ' + up.status);
     const row = {
-      user_id: auth.uid, nick: S.nick || 'guest', pet_name: S.petName || 'pet', pet_kind: (S.petKind === 'dog' ? 'dog' : 'cat'),
-      photo_path: path, title_badge: titleOfCurrent(), hall_frame: frameOf(S.rebirths),
-      rebirth_count: Math.max(1, S.rebirths), best_lifetime: Math.floor(Math.max(S.bestLifetime, S.lifetime)), status: 'pending'
+      user_id: auth.uid, nick: String(nickOf() || 'guest').slice(0, 16), pet_name: String(S.petName || 'pet').slice(0, 16), pet_kind: (S.petKind === 'dog' ? 'dog' : 'cat'),
+      photo_path: path, title_badge: String(titleOfCurrent() || 'title').slice(0, 40), hall_frame: frameOf(S.rebirths),
+      rebirth_count: Math.max(1, Math.min(9999, S.rebirths)), best_lifetime: Math.floor(Math.max(0, Math.max(S.bestLifetime, S.lifetime))), status: 'pending'
     };
     const ins = await fetch(this._base() + '/rest/v1/pet_titles', { method: 'POST', headers: this._headers({ 'Prefer': 'return=representation' }), body: JSON.stringify(row) });
     if (!ins.ok) throw new Error('insert ' + ins.status);
@@ -4164,6 +4257,7 @@ window.NYANG_ONLINE_ADAPTER = {
     const rows = await r.json();
     return rows.map(function(x){
       return {
+        id: x.id,
         name: x.pet_name, ic: x.pet_kind === 'dog' ? '🐶' : '🐱', title: x.title_badge,
         rebirths: x.rebirth_count, best: Number(x.best_lifetime), date: (x.enshrined_at || '').slice(0, 10), frame: x.hall_frame,
         photo: x.photo_path ? (window.NYANG_ONLINE_ADAPTER._base() + '/storage/v1/object/public/pet-photos-public/' + x.photo_path) : null
@@ -4183,6 +4277,9 @@ window.NYANG_ONLINE_ADAPTER = {
     if (!r.ok) throw new Error('report ' + r.status);
   }
 };
+
+/* 어댑터가 정의된 뒤 온라인 문구(버전 줄·사진 고지)를 현재 모드에 맞게 다시 적용 */
+try { if (typeof applyStaticText === 'function') applyStaticText(); } catch(e){}
 
 </script>
 </body>
