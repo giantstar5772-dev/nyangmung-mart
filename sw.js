@@ -1,55 +1,23 @@
-/* NyangMung Mart Empire — offline-first service worker (v3.0.0)
-   캐시 우선 전략: 한 번 연 게임은 비행기 모드·오프라인에서도 그대로 실행된다. */
-const CACHE_NAME = 'nyangmung-global-v3.0.0';
-const CORE_ASSETS = [
-  './',
-  './index.html',
-  './thumb.jpg',
-  './icon-192.png',
-  './icon-512.png',
-  './manifest.json'
-];
-
-self.addEventListener('install', function(event){
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(function(cache){ return cache.addAll(CORE_ASSETS); })
-      .then(function(){ return self.skipWaiting(); })
-  );
+/* NyangMung Mart Empire v4.0 — v3 오프라인 캐시 정리용 서비스 워커
+   v4 페이지(index.html)는 서비스 워커를 등록하지 않는다.
+   이전 v3 방문자에게 남아 있는 캐시 우선 서비스 워커를 내리고,
+   v3 캐시를 비운 뒤 새 v4 페이지를 네트워크에서 받게 한다. */
+self.addEventListener('install', function () {
+  self.skipWaiting();
 });
 
-self.addEventListener('activate', function(event){
+self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys()
-      .then(function(keys){
-        return Promise.all(keys.map(function(k){
-          return k === CACHE_NAME ? Promise.resolve(false) : caches.delete(k);
-        }));
+      .then(function (keys) {
+        return Promise.all(keys.map(function (k) { return caches.delete(k); }));
       })
-      .then(function(){ return self.clients.claim(); })
-  );
-});
-
-self.addEventListener('fetch', function(event){
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  let url;
-  try { url = new URL(req.url); } catch (e){ return; }
-  if (url.origin !== self.location.origin) return;
-
-  event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(function(hit){
-      if (hit) return hit;
-      return fetch(req).then(function(res){
-        if (res && res.status === 200 && res.type === 'basic'){
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then(function(cache){ cache.put(req, copy); }).catch(function(){});
-        }
-        return res;
-      }).catch(function(){
-        if (req.mode === 'navigate') return caches.match('./index.html');
-        return new Response('', { status: 503, statusText: 'Offline' });
-      });
-    })
+      .then(function () { return self.registration.unregister(); })
+      .then(function () { return self.clients.matchAll({ type: 'window' }); })
+      .then(function (clients) {
+        clients.forEach(function (c) {
+          try { c.navigate(c.url); } catch (e) {}
+        });
+      })
   );
 });
