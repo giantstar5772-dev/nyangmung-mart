@@ -195,18 +195,15 @@
     if (!x.photo_path) return;
     var box = document.querySelector('[data-ph="' + x.id + '"]'); if (!box) return;
     try {
-      var r = await api('/storage/v1/object/sign/pet-photos-pending/' + encPath(x.photo_path), {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 900 })
-      });
+      // 비공개 버킷 원본을 관리자 토큰으로 내려받아 미리보기 (서명 URL 없이 안정적)
+      var r = await api('/storage/v1/object/authenticated/pet-photos-pending/' + encPath(x.photo_path));
       if (!r.ok){ box.textContent = '🖼️'; return; }
-      var j = await r.json();
-      if (j && j.signedURL){
-        var img = document.createElement('img'); img.alt = x.pet_name || 'photo';
-        img.src = CFG.url + j.signedURL;
-        img.onerror = function(){ box.textContent = '🖼️'; };
-        box.innerHTML = ''; box.appendChild(img);
-      }
-    } catch(e){}
+      var blob = await r.blob();
+      var img = document.createElement('img'); img.alt = x.pet_name || 'photo';
+      img.src = URL.createObjectURL(blob);
+      img.onerror = function(){ box.textContent = '🖼️'; };
+      box.innerHTML = ''; box.appendChild(img);
+    } catch(e){ box.textContent = '🖼️'; }
   }
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]; }); }
