@@ -434,6 +434,7 @@ small{font-size:.82em;}
         <div class="up-actions">
           <button type="button" class="btn primary" id="uploadBtn" data-i18n="uploadBtn">내 반려동물 사진 올리기</button>
           <button type="button" class="btn ghost" id="removePhotoBtn" data-i18n="removeBtn" hidden>사진 지우기</button>
+          <button type="button" class="btn danger" id="srvDelBtn" data-i18n="srvDelBtn" hidden>서버에 올린 사진 삭제</button>
         </div>
         <p class="muted small" id="photoInfo"></p>
       </div>
@@ -893,6 +894,8 @@ const I18N = {
     petBonusPhoto: '사진 등록 보너스: 매출 +10%', petBonusNone: '사진을 등록하면 매출 +10%',
     photoInfo: '{w}px WebP · {kb}KB · 위치정보(EXIF) 제거됨', photoNone: '아직 등록된 사진이 없어요',
     consentNeed: '공개 동의 체크가 필요해요', photoSaved: '사진을 384px WebP로 압축해 저장했어요 (위치정보 제거)',
+    srvDelBtn: '서버에 올린 사진 삭제', srvDelYes: '삭제', srvDelConfirm: '이 기기에서 올린 사진과 타이틀을 서버에서 모두 삭제할까요? 되돌릴 수 없어요.',
+    srvDelOk: '서버에서 삭제했어요', srvDelNone: '서버에 남은 사진이 없어요', srvDelPartial: '전당에서는 내렸지만 사진 파일이 남아 있어요. 점장님께 삭제를 요청해 주세요.', srvDelFail: '서버에서 삭제하지 못했어요. 점장님께 요청해 주세요.',
     photoRemoved: '사진을 지웠어요', photoBad: '이미지를 읽지 못했어요',
     nameSaved: '이름을 저장했어요', exportDone: '저장 코드를 만들었어요 — 복사해 두세요', exportEmpty: '내보낼 내용이 없어요',
     importOk: '저장 코드를 불러왔어요!', importBad: '저장 코드가 올바르지 않아요',
@@ -992,6 +995,8 @@ const I18N = {
     petBonusPhoto: 'Photo bonus: sales +10%', petBonusNone: 'Register a photo for +10% sales',
     photoInfo: '{w}px WebP · {kb}KB · EXIF location stripped', photoNone: 'No photo registered yet',
     consentNeed: 'Please check the consent box', photoSaved: 'Compressed to 384px WebP and saved (location stripped)',
+    srvDelBtn: 'Delete uploaded photo from server', srvDelYes: 'Delete', srvDelConfirm: 'Delete every photo and title uploaded from this device? This cannot be undone.',
+    srvDelOk: 'Deleted from the server', srvDelNone: 'Nothing left on the server', srvDelPartial: 'Removed from the hall, but the photo file remains. Please ask the manager to delete it.', srvDelFail: 'Could not delete from the server. Please ask the manager.',
     photoRemoved: 'Photo removed', photoBad: 'Could not read that image',
     nameSaved: 'Name saved', exportDone: 'Save code created — copy it', exportEmpty: 'Nothing to export',
     importOk: 'Save code loaded!', importBad: 'Invalid save code',
@@ -1091,6 +1096,8 @@ const I18N = {
     petBonusPhoto: '写真登録ボーナス：売上 +10%', petBonusNone: '写真を登録すると売上 +10%',
     photoInfo: '{w}px WebP · {kb}KB · 位置情報(EXIF)削除済み', photoNone: 'まだ写真がありません',
     consentNeed: '公開同意のチェックが必要です', photoSaved: '384px WebPに圧縮して保存しました（位置情報削除）',
+    srvDelBtn: 'サーバーの写真を削除', srvDelYes: '削除', srvDelConfirm: 'この端末からアップロードした写真とタイトルをすべて削除しますか？元に戻せません。',
+    srvDelOk: 'サーバーから削除しました', srvDelNone: 'サーバーに残っている写真はありません', srvDelPartial: '殿堂からは下げましたが、写真ファイルが残っています。店長に削除を依頼してください。', srvDelFail: 'サーバーから削除できませんでした。店長に依頼してください。',
     photoRemoved: '写真を削除しました', photoBad: '画像を読み込めませんでした',
     nameSaved: '名前を保存しました', exportDone: 'セーブコードを作成 — コピーしてください', exportEmpty: '書き出す内容がありません',
     importOk: 'セーブコードを読み込みました！', importBad: 'セーブコードが正しくありません',
@@ -3306,7 +3313,7 @@ function freshState(){
     shelves: [0, 0, 0, 0, 0, 0], workers: [0, 0, 0, 0, 0], facils: [],
     rebirths: 0, bestLifetime: 0, rep: 3,
     legends: [], regulars: [], taps: 0, served: 0, eventsDone: 0,
-    order: null, buffUntil: 0,
+    order: null, buffUntil: 0, pendingOffline: null,
     dayKey: '', streak: 0, attTotal: 0, mapDays: 0, mapBranch: false,
     petName: '', petKind: 'cat', hasPhoto: false, nick: '',
     hall: [], lastSavedAt: Date.now(), startedAt: Date.now()
@@ -3319,7 +3326,7 @@ const G = {
   feverUntil: 0, feverGauge: 0, combo: 0, lastTap: 0, nextEventAt: 0, stageSeen: 0,
   migratedV3: false, lastEventAt: 0, showcaseTimer: 0, showcaseIdx: 0, showcaseLen: 1,
   openSheetId: null, expandTab: 'shelves', expandFlash: null, hallTab: 'album', showCat: 'weekly',
-  lastCertDataUrl: '', lastCertName: '', resetArmed: false, orderShown: false, offlineShown: false
+  lastCertDataUrl: '', lastCertName: '', resetArmed: false, orderShown: false, lastSeen: 0, orderDueAt: 0
 };
 
 function loadState(){
@@ -3363,7 +3370,8 @@ function loadState(){
 let saveWarned = false;
 function save(){
   if (typeof window !== 'undefined' && window.__FREEZE_SAVE) return;   // 테스트 전용(오프라인 재현)
-  S.lastSavedAt = Date.now();
+  // 마지막으로 게임이 돌아간 시각. 숨겨진 탭을 닫아도 자리 비운 시간이 지워지지 않는다.
+  S.lastSavedAt = G.lastSeen || Date.now();
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }
   catch(e){ if (!saveWarned){ saveWarned = true; toast(t('photoBad')); } }
 }
@@ -3515,6 +3523,9 @@ let lastTs = 0, lastPaint = 0, lastAutoSave = 0, rafId = 0;
 function loop(ts){
   rafId = requestAnimationFrame(loop);
   if (document.hidden) return;
+  const seen = Date.now(), away = G.lastSeen ? seen - G.lastSeen : 0;
+  G.lastSeen = seen;
+  if (away > 60000) settleAway(away);        // 백그라운드·절전에서 돌아온 경우
   const dt = Math.min(0.1, Math.max(0, (ts - lastTs) / 1000));
   lastTs = ts;
   tick(dt);
@@ -3532,6 +3543,12 @@ function tick(dt){
 
   const st = stageIdx();
   if (st > G.stageSeen) evolveTo(st);
+
+  // 안내 창은 한 번에 하나: 오프라인 정산 → 택배 → 이벤트
+  if (!isBlocked()){
+    if (S.pendingOffline) showOffline();
+    else if (G.orderDueAt && now >= G.orderDueAt){ G.orderDueAt = 0; showOrderArrival(); }
+  }
 
   // 랜덤 이벤트: 38초 후 첫 등장, 이후 55~85초 간격 (모달·시트가 닫혀 있을 때만)
   if (!isBlocked() && !G.openSheetId && now >= G.nextEventAt && now - S.startedAt > 15000 && S.lifetime > 0){
@@ -4020,19 +4037,28 @@ function showOrderArrival(){
 }
 
 /* ── 오프라인 정산 (최대 8시간 · 50%) ── */
-function showOffline(awayMs){
-  if (G.offlineShown) return;
-  const ms = Math.min(awayMs, MAX_OFFLINE_MS);
+/* 받기 전 보상은 저장 데이터에 남긴다 — 새로고침·종료해도 유지 (합계 8시간 한도) */
+function settleAway(awayMs){
+  const p = S.pendingOffline || { gain: 0, ms: 0 };
+  const ms = Math.max(0, Math.min(awayMs, MAX_OFFLINE_MS - p.ms));
   const gain = Math.floor(cpsBase() * (ms / 1000) * OFFLINE_RATE);
   if (gain <= 0) return;
-  G.offlineShown = true;
+  S.pendingOffline = { gain: p.gain + gain, ms: p.ms + ms };
+  save();
+  if ($('modalRoot').querySelector('[data-mact="offline-take"]')) showOffline();   // 떠 있는 창 금액 갱신
+}
+function showOffline(){
+  const p = S.pendingOffline;
+  if (!p) return;
   showModal(
     '<div class="m-ic">🌙</div><h3>' + t('offlineTitle') + '</h3>' +
-    '<p class="m-desc">' + t('offlineDesc', { t: fmtDur(ms), cps: fmtShort(cpsBase()) }) + '</p>' +
-    '<div class="m-big">+' + fmtShort(gain) + t('won') + '</div>' +
+    '<p class="m-desc">' + t('offlineDesc', { t: fmtDur(p.ms), cps: fmtShort(cpsBase()) }) + '</p>' +
+    '<div class="m-big">+' + fmtShort(p.gain) + t('won') + '</div>' +
     '<div class="m-actions"><button class="btn primary" type="button" data-mact="offline-take">' + t('offlineTake') + '</button></div>'
   );
   $('modalRoot').querySelector('[data-mact="offline-take"]').addEventListener('click', function(){
+    const gain = S.pendingOffline ? S.pendingOffline.gain : 0;
+    S.pendingOffline = null;
     S.coins += gain; S.lifetime += gain; S.totalEver += gain;
     closeModal();
     Scene.confetti(40); Scene.burstCoins(Scene.anchors().ownerX, Scene.anchors().ownerY - 40 * Scene.anchors().U, 14, 1.3); sfx.coin();
@@ -4228,15 +4254,11 @@ function init(){
   G.stageSeen = stageIdx();
   checkDaily();
   if (G.migratedV3){ setTimeout(function(){ toast('v3 저장을 이어받았어요 · 환생 ' + S.rebirths + '회'); }, 700); }
-  // 오프라인 정산 팝업 (60초 이상 자리 비웠고 초당 수익이 있을 때)
-  if (prevSavedAt && Date.now() - prevSavedAt > 60000 && cpsBase() > 0){
-    const away = Date.now() - prevSavedAt;
-    setTimeout(function(){ showOffline(away); }, 450);
-  }
+  // 오프라인 정산 (60초 이상 자리 비웠을 때). 창은 tick 에서 띄운다.
+  if (prevSavedAt && Date.now() - prevSavedAt > 60000) settleAway(Date.now() - prevSavedAt);
+  G.lastSeen = Date.now();
   // 발주 도착
-  if (S.order && Date.now() - S.order.at > 20000){
-    setTimeout(function(){ if (!isBlocked()) showOrderArrival(); else setTimeout(showOrderArrival, 800); }, 500);
-  }
+  if (S.order && Date.now() - S.order.at > 20000) G.orderDueAt = Date.now() + 500;
   // 첫 방문 힌트
   if (S.taps === 0 && EL.hintTap) EL.hintTap.hidden = false;
   G.nextEventAt = Date.now() + 38000;
@@ -4434,6 +4456,29 @@ function removePetPhoto(){
   toast(t('photoRemoved'));
   renderPetSheet(); paintUi(true);
 }
+/* 서버에 올린 사진 삭제 — 서버가 실제로 지운 것을 확인했을 때만 성공으로 알린다 */
+function confirmServerDelete(){
+  showModal('<div class="m-ic">🗑️</div><h3>' + t('srvDelBtn') + '</h3><p class="m-desc">' + t('srvDelConfirm') + '</p>' +
+    '<div class="m-actions"><button class="btn" type="button" data-mact="sd-no">' + t('resetNo') + '</button>' +
+    '<button class="btn danger" type="button" data-mact="sd-yes">' + t('srvDelYes') + '</button></div>');
+  $('modalRoot').querySelector('[data-mact="sd-no"]').addEventListener('click', closeModal);
+  $('modalRoot').querySelector('[data-mact="sd-yes"]').addEventListener('click', function(){ closeModal(); deleteServerPhotos(); });
+}
+async function deleteServerPhotos(){
+  const btn = $('srvDelBtn'); btn.disabled = true;
+  let msg = 'srvDelFail';
+  try {
+    const r = await NYANG_ONLINE_ADAPTER.deleteAllMine();
+    if (r.failed === 0){
+      msg = r.deleted === 0 ? 'srvDelNone' : (r.filesLeft ? 'srvDelPartial' : 'srvDelOk');
+      if (petInfo){ petInfo.status = 'local'; savePet(); }
+    }
+    refreshOnline(true);
+  } catch(e){}
+  btn.disabled = false;
+  toast(t(msg));
+  renderPetSheet();
+}
 function renderPetSheet(){
   const hasP = !!(S.hasPhoto && petInfo);
   const inp = $('petNameInput'); if (inp) inp.value = S.petName || '';
@@ -4450,6 +4495,7 @@ function renderPetSheet(){
   const pi = $('photoInfo');
   if (pi) pi.textContent = hasP ? (t('petStatusLocal') + ' · ' + t('photoInfo', { w: petInfo.w || 384, kb: ((petInfo.bytes || 0) / 1024).toFixed(1) })) : t('photoNone');
   const rp = $('removePhotoBtn'); if (rp) rp.hidden = !hasP;
+  const sd = $('srvDelBtn'); if (sd) sd.hidden = !(onlineActive() && NYANG_ONLINE_ADAPTER.hasSession());
   const cv = $('petPreview');
   if (cv) Scene.renderAvatar(cv, { spec: ownerSpecFor(petKind()), pose: 'joy' });
 }
@@ -4464,6 +4510,7 @@ function bindPet(){
     if (f) processPetFile(f);
   });
   $('removePhotoBtn').addEventListener('click', removePetPhoto);
+  $('srvDelBtn').addEventListener('click', confirmServerDelete);
   document.querySelectorAll('.kind-btn').forEach(function(b){
     b.addEventListener('click', function(){
       S.petKind = b.dataset.kind === 'dog' ? 'dog' : 'cat';
@@ -5128,7 +5175,41 @@ window.NYANG_ONLINE_ADAPTER = {
     };
     const ins = await fetch(this._base() + '/rest/v1/pet_titles', { method: 'POST', headers: this._headers({ 'Prefer': 'return=representation' }), body: JSON.stringify(row) });
     if (!ins.ok) throw new Error('insert ' + ins.status);
-    return await ins.json();
+    const saved = await ins.json();
+    this._remember(saved);
+    return saved;
+  },
+  /* 이 기기에서 올린 항목 기록 (삭제 확인용) */
+  _mineKey: 'nyangmung.online.mine.v1',
+  _mine: function(){ try { return JSON.parse(localStorage.getItem(this._mineKey) || '[]'); } catch(e){ return []; } },
+  _remember: function(rows){
+    try { localStorage.setItem(this._mineKey, JSON.stringify(this._mine().concat((rows || []).map(function(x){ return { id: x.id, photo_path: x.photo_path }; })))); } catch(e){}
+  },
+  hasSession: function(){ try { return !!localStorage.getItem(this._sessKey); } catch(e){ return false; } },
+  /* 내가 올린 것 전부 삭제: 행 삭제를 서버 응답으로 확인하고, 파일은 남았는지 다시 조회한다 */
+  async deleteAllMine(){
+    const auth = await this.ensureAuth();
+    const res = await fetch(this._base() + '/rest/v1/pet_titles?user_id=eq.' + encodeURIComponent(auth.uid) + '&select=id,photo_path', { headers: this._headers() });
+    if (!res.ok) throw new Error('fetch ' + res.status);
+    const items = {};
+    this._mine().concat(await res.json()).forEach(function(x){ items[x.id] = x.photo_path; });
+    const out = { deleted: 0, failed: 0, filesLeft: 0 }, left = [];
+    for (const id in items){
+      const path = items[id];
+      const del = await fetch(this._base() + '/rest/v1/pet_titles?id=eq.' + encodeURIComponent(id), { method: 'DELETE', headers: this._headers({ 'Prefer': 'return=representation' }) });
+      if (!del.ok || !(await del.json()).length){ out.failed++; left.push({ id: Number(id), photo_path: path }); continue; }
+      out.deleted++;
+      if (!path) continue;
+      let remains = false;
+      for (const bucket of ['pet-photos-pending', 'pet-photos-public']){
+        try { await fetch(this._base() + '/storage/v1/object/' + bucket, { method: 'DELETE', headers: this._headers(), body: JSON.stringify({ prefixes: [path] }) }); } catch(e){}
+      }
+      try { remains = (await fetch(this._base() + '/storage/v1/object/public/pet-photos-public/' + path + '?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' })).ok; }
+      catch(e){ remains = true; }
+      if (remains) out.filesLeft++;
+    }
+    try { localStorage.setItem(this._mineKey, JSON.stringify(left)); } catch(e){}
+    return out;
   },
   /* ③ 공개 조회: approved 만 (RLS가 강제) */
   async fetchApproved(category){
