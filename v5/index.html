@@ -56,9 +56,10 @@ nav button.hint{animation:hint .8s ease-in-out infinite}
 .gauge i{display:block;height:100%;background:var(--sun)}
 .dex .got{background:linear-gradient(110deg,#fff3c4 35%,#fff 50%,#ffd977 65%);background-size:250% 100%;animation:shine 1.6s linear infinite}
 @keyframes shine{from{background-position:100% 0}to{background-position:-150% 0}}
-#setBox[hidden]{display:none}
+#setBox[hidden],#copyBox[hidden]{display:none}
 #setBox textarea{width:100%;height:72px;margin-top:8px;padding:8px;border:2px solid var(--ink);border-radius:12px;font:16px monospace;color:var(--ink);
   resize:none;user-select:text;-webkit-user-select:text}
+#setBox #copyText{border-style:dashed;background:#fff3c4}
 #setMsg{min-height:20px;margin-top:8px;font-size:13px;font-weight:700}
 </style>
 </head>
@@ -91,6 +92,11 @@ nav button.hint{animation:hint .8s ease-in-out infinite}
         <button id="bFx" type="button" aria-pressed="true">효과</button>
       </div>
       <button id="bExport" class="up next" type="button">저장 코드 복사</button>
+      <div id="copyBox" hidden>
+        <label for="copyText" style="display:block;margin-top:10px;font-size:13px;font-weight:800">직접 복사용 상자</label>
+        <textarea id="copyText" aria-label="직접 복사할 저장 코드" readonly spellcheck="false"></textarea>
+        <button id="bSelAll" class="up next" type="button">전체 선택</button>
+      </div>
       <textarea id="code" aria-label="저장 코드" placeholder="저장 코드를 여기에 붙여넣고 복원을 누르세요" spellcheck="false" autocomplete="off"></textarea>
       <button id="bImport" class="up next" type="button">붙여넣은 코드로 복원</button>
       <button id="bUndo" class="up next" type="button" hidden>방금 복원 되돌리기</button>
@@ -109,6 +115,8 @@ const V3_KEY = 'nyangmung.save.v1';             // v3 저장: 읽기만
 const DAY_SEC = 75;
 const MAX_LV = 5;
 const OFFLINE_CAP_MIN = 120;
+/* 밸런스 점검(2027-01-01, 근거·표: tests/V5_CHECKLIST.md): 1·2호점 수치는 명백한 병목·역전이 없어 그대로 둔다.
+   지켜야 할 불변식은 tests/skeleton.js 의 '밸런스 불변식'이 검사한다. 수치를 바꾸면 balance-sim.js 로 다시 잰다. */
 const UPGRADES = [
   { id:'shelf',   name:'진열대', desc:'손님이 더 많이 담고, 상품당 +1골드', cost:[100,240,480,900,1500] },
   { id:'goods',   name:'상품',   desc:'새 상품이 들어오고 값이 +3골드',      cost:[120,280,560,1000,1700] },
@@ -132,6 +140,10 @@ const PLAIN = [
 const STORE2 = { cost:3000, total:5000, lv:6 };          // 지갑 3000 + 누적 매출 5000 + 업그레이드 6
 const STAFF_COST = [800, 1500, 2600, 4200, 6500];        // 고용, Lv.2~5
 const STAFF_MAX = STAFF_COST.length;
+/* 3호점 뼈대. enabled=false 인 동안은 열 수 없고 '준비 중' 카드만 보인다.
+   수치는 잠정값: 업그레이드 14(=최소 14일째) 전에는 못 열고, 측정한 하루 매출(약 5천~1.2만)로 며칠 더 모아야 한다.
+   TODO(3호점): 상품값 배율, 간판·테마(draw), 훈장, HUD 목표, 자리 비움 수익을 정한 뒤 enabled=true. */
+const STORE3 = { enabled:false, cost:50000, total:100000, lv:14, staff:3 };
 const RUSH_AT = 45, RUSH_SEC = 15, RUSH_MIN_SERVED = 5;  // 남은 45초~30초
 const GOLDEN_SEC = 6, GRUMPY_SEC = 3.5;
 const MEDALS = [
@@ -147,7 +159,7 @@ const MEDALS = [
 function fresh(){
   return { v:5, gold:0, total:0, day:1, served:0, bestCombo:0, up:{ shelf:0, counter:0, goods:0, seat:0 },
     regulars:{}, tut:0, sfx:true, fx:!matchMedia('(prefers-reduced-motion: reduce)').matches,
-    petName:'', lastSeenAt:Date.now(), from:'new', store:1, staff:0, golden:0, medals:[] };
+    petName:'', lastSeenAt:Date.now(), from:'new', store:1, staff:0, golden:0, medals:[], store3:false };
 }
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const num = (v, d, max = 1e15) => (typeof v === 'number' && Number.isFinite(v) && v >= 0) ? Math.min(v, max) : d;
@@ -168,6 +180,7 @@ function cleanV5(o){
   s.lastSeenAt = num(o.lastSeenAt, Date.now());
   s.from = ['new','mvp','v41','v3'].includes(o.from) ? o.from : 'new';
   s.store = o.store === 2 ? 2 : 1;
+  s.store3 = s.store === 2 && o.store3 === true;   // store(1|2)는 그대로 두고 3호점은 별도 필드. 옛 저장은 false
   s.staff = int(o.staff, 0, STAFF_MAX);
   s.golden = int(o.golden, 0, 1e6);
   if (Array.isArray(o.medals)) s.medals = MEDALS.filter(m => o.medals.includes(m.id)).map(m => m.id);
@@ -258,6 +271,31 @@ function importCode(text){
   return '복원했어요! ' + S.gold.toLocaleString('ko-KR') + '골드 · ' + S.day + '일차';
 }
 
+/* ═════════ 복사: ① Clipboard API → ② execCommand → ③ 직접 복사 상자 ═════════ */
+const COPY_WAIT_MS = 1500;                          // 일부 WebView는 writeText가 끝나지 않는다
+function selectAll(box){ box.focus({ preventScroll:true }); box.select(); box.setSelectionRange(0, box.value.length); }
+function execCopy(text){
+  const t = document.createElement('textarea');
+  t.value = text; t.readOnly = true; t.setAttribute('aria-hidden', 'true');
+  t.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px;user-select:text;-webkit-user-select:text';
+  document.body.appendChild(t);
+  let ok = false;
+  try { selectAll(t); ok = document.execCommand('copy') === true; } catch (e) {}
+  t.remove();
+  return ok;
+}
+/* done('clipboard' | 'exec' | 'manual') 를 정확히 한 번 부른다. */
+function copyText(text, done){
+  const fallback = () => done(execCopy(text) ? 'exec' : 'manual');
+  let p = null;
+  try { if (navigator.clipboard && navigator.clipboard.writeText) p = navigator.clipboard.writeText(text); } catch (e) {}
+  if (!p) return fallback();                        // 바로 불러야 사용자 제스처가 유지된다
+  let settled = false, timer = 0;
+  const once = f => () => { if (settled) return; settled = true; clearTimeout(timer); f(); };
+  timer = setTimeout(once(fallback), COPY_WAIT_MS);
+  p.then(once(() => done('clipboard')), once(fallback));
+}
+
 /* ═════════ 소리 (파일 0, 합성) ═════════ */
 let AC = null;
 function tone(freq, at, dur, type = 'sine', vol = .12, to){
@@ -316,6 +354,13 @@ function openStore(){
   S.gold -= STORE2.cost; S.store = 2; G.flash = S.fx ? .8 : 0;
   sfx('fanfare'); say('2호점 오픈! 상품값 +30%', 3500);
   checkMedals(); save(); renderPanel(); hud();
+}
+const store3Ready = () => STORE3.enabled && S.store === 2 && !S.store3 && totalLv() >= STORE3.lv && S.total >= STORE3.total && S.staff >= STORE3.staff;
+function openStore3(){
+  if (!store3Ready() || S.gold < STORE3.cost) return;
+  S.gold -= STORE3.cost; S.store3 = true;          // TODO(3호점): 영업 효과는 아직 없음
+  sfx('fanfare'); say('3호점 계약 완료!', 3500);
+  save(); renderPanel(); hud();
 }
 function hire(){
   const cost = STAFF_COST[S.staff];
@@ -468,8 +513,17 @@ function storeCard(){
   card.append(button('bStore', '2호점 열기', '새 간판·새 가게, 상품값 +30%', won(STORE2.cost) + ' 골드', store2Ready() && S.gold >= STORE2.cost, openStore));
   return card;
 }
+function store3Card(){
+  const card = el('div', 'card'); card.id = 'store3';
+  if (S.store3){ card.append(el('div', '', '3호점 계약 완료 · 영업 준비 중')); return card; }
+  card.append(el('div', '', STORE3.enabled ? '3호점 (잠김)' : '3호점 (준비 중)'), gauge(S.gold / STORE3.cost),
+    el('div', '', '누적 매출 ' + won(Math.min(S.total, STORE3.total)) + '/' + won(STORE3.total) + ' · 업그레이드 ' + Math.min(totalLv(), STORE3.lv) + '/' + STORE3.lv + ' · 알바냥 Lv.' + Math.min(S.staff, STORE3.staff) + '/' + STORE3.staff));
+  card.append(button('bStore3', STORE3.enabled ? '3호점 열기' : '곧 만나요', '', won(STORE3.cost) + ' 골드', store3Ready() && S.gold >= STORE3.cost, openStore3));
+  return card;
+}
 function renderShop(box){
   box.append(el('h2', '', '가게 확장'), storeCard());
+  if (S.store === 2) box.append(store3Card());
   const cost = STAFF_COST[S.staff], max = cost === undefined;
   box.append(button('bStaff', max ? '알바냥 Lv.' + S.staff + ' (만렙)' : S.staff ? '알바냥 Lv.' + S.staff + ' → ' + (S.staff + 1) : '알바냥 고용',
     S.staff ? staffEvery() + '초마다 자동 판매 · 자리 비움 분당 +' + 3 * S.staff : '영업 중 자동 판매, 자리 비움 수익 증가',
@@ -778,15 +832,22 @@ function init(){
   $('bDex').onclick = () => openPanel('dex');
   $('bShop').onclick = () => openPanel('shop');
   $('goal').onclick = () => openPanel('shop');
-  $('bSet').onclick = () => { $('setMsg').textContent = ''; $('code').value = ''; openPanel('set'); };
-  $('bSetClose').onclick = leavePanel;
+  let copySeq = 0;                                   // 늦게 끝난 이전 복사가 화면을 바꾸지 않게
+  $('bSet').onclick = () => { copySeq++; $('copyBox').hidden = true; $('copyText').value = ''; $('setMsg').textContent = ''; $('code').value = ''; openPanel('set'); };
+  $('bSetClose').onclick = () => { copySeq++; leavePanel(); };
   $('bExport').onclick = () => {
-    const code = exportCode(), box = $('code');
+    const code = exportCode(), box = $('code'), seq = ++copySeq;
     box.value = code; box.select();                 // 클립보드가 막혀도 직접 복사할 수 있게
-    const done = ok => { $('setMsg').textContent = ok ? '복사했어요! 메모장에 보관하세요' : '위 코드를 길게 눌러 복사하세요'; };
-    const old = () => { let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} done(ok); };
-    if (navigator.clipboard) navigator.clipboard.writeText(code).then(() => done(true), old); else old();
+    $('copyBox').hidden = true; $('setMsg').textContent = '복사하는 중…';
+    copyText(code, how => {
+      if (seq !== copySeq) return;
+      if (how !== 'manual'){ $('setMsg').textContent = '복사했어요! 메모장에 보관하세요'; return; }
+      $('copyText').value = code; $('copyBox').hidden = false; selectAll($('copyText'));
+      $('setMsg').textContent = '자동 복사가 막혀 있어요. 상자의 코드를 길게 눌러(PC는 Ctrl/⌘+C) 직접 복사하세요';
+      $('setMsg').scrollIntoView({ block:'nearest' });
+    });
   };
+  $('bSelAll').onclick = () => { selectAll($('copyText')); $('setMsg').textContent = '전체 선택했어요. 길게 눌러(PC는 Ctrl/⌘+C) 복사하세요'; };
   $('bImport').onclick = () => {
     $('setMsg').textContent = importCode($('code').value);
     $('bUndo').hidden = undoRaw === null;
@@ -804,7 +865,8 @@ function init(){
   if (notice) say(notice, 5000);
   if (/[?&]test=1/.test(location.search))
     window.__v5 = { get S(){ return S; }, G, scan, pay, reject, buy, nextDay, closeDay, spawn, homeX, UPGRADES,
-      openStore, hire, exportCode, importCode, checkMedals, mult, itemPrice, MEDALS };
+      openStore, hire, exportCode, importCode, checkMedals, mult, itemPrice, MEDALS,
+      openStore3, STORE2, STORE3, STAFF_COST, DAY_SEC, MAX_LV };
   requestAnimationFrame(loop);
 }
 init();
