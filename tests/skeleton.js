@@ -13,7 +13,7 @@ module.exports = async function skeleton({ open }){
   const rising = a => a.every((v, i) => !i || v > a[i - 1]);
   check('업그레이드: 5단계 · 비용 계속 증가', d.up.every(c => c.length === d.max && rising(c)), d.up);
   check('알바냥 비용 계속 증가', rising(d.staff), d.staff);
-  const out = d.staff.map((_, i) => Math.floor(d.day / (9 - (i + 1))) * (1 + .5 * (i + 1)));   // 하루 알바 판매량(상품값 단위)
+  const out = await p.evaluate(() => [1, 2, 3, 4, 5].map(l => __v5.staffRun(__v5.DAY_SEC * 8, l, 100, 1).net / 8));   // 하루 알바 순이익(평균)
   check('알바냥: 단계마다 하루 매출 증가', rising(out), out);
   const payback = d.staff.map((c, i) => c / (out[i] - (i ? out[i - 1] : 0)));
   check('알바냥: 늘어나는 매출 대비 비용이 역전되지 않음', rising(payback), payback.map(Math.round));
