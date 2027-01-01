@@ -3322,6 +3322,92 @@ function freshState(){
 let S = freshState();
 let petInfo = null, petImgObj = null;
 
+/* ── 저장 데이터 검증 (화이트리스트) ──
+   저장 코드는 남이 만든 것일 수 있다. 아는 항목만, 타입·범위가 맞는 값만 받는다.
+   strict=true(저장 코드 불러오기): 하나라도 어긋나면 예외 → 기존 저장은 그대로.
+   strict=false(이 기기의 저장): 어긋난 값만 기본값으로 바꿔 나머지 진행 상황은 살린다. */
+const SAVE_BAD_CHARS = /[<>&"'`\\]/g;
+const SAVE_PHOTO = /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+\/]+={0,2}$/;
+function cleanSave(o, strict){
+  const isObj = function(v){ return v !== null && typeof v === 'object' && !Array.isArray(v); };
+  const reject = function(fallback){ if (strict) throw new Error('bad'); return fallback; };
+  if (!isObj(o) || o.v !== 4) throw new Error('bad');
+  if (strict && ['coins', 'lifetime', 'shelves', 'workers'].some(function(k){ return !Object.prototype.hasOwnProperty.call(o, k); })) throw new Error('bad');
+
+  /* 없는 항목은 기본값(예전 저장), 있는데 어긋난 항목은 거부 */
+  const pick = function(src, key, ok, fallback){
+    if (!Object.prototype.hasOwnProperty.call(src, key)) return fallback;
+    return ok(src[key]) ? src[key] : reject(fallback);
+  };
+  const num = function(max){ return function(v){ return typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= max; }; };
+  const int = function(max){ return function(v){ return num(max)(v) && Number.isInteger(v); }; };
+  const bool = function(v){ return typeof v === 'boolean'; };
+  const oneOf = function(list){ return function(v){ return list.indexOf(v) !== -1; }; };
+  const day = function(v){ return typeof v === 'string' && (v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v)); };
+  const text = function(src, key, max, fallback){
+    const v = pick(src, key, function(x){ return typeof x === 'string'; }, fallback);
+    const safe = v.replace(SAVE_BAD_CHARS, '').slice(0, max);
+    return safe === v ? v : reject(safe);
+  };
+  const ids = function(key, table){
+    const known = table.map(function(x){ return x.id; });
+    const list = pick(o, key, Array.isArray, []);
+    const good = list.filter(function(v, i){ return known.indexOf(v) !== -1 && list.indexOf(v) === i; });
+    if (list.some(function(v){ return known.indexOf(v) === -1; })) reject();
+    return good;
+  };
+  const counts = function(key, size){
+    const list = pick(o, key, function(v){ return Array.isArray(v) && v.length === size; }, null);
+    if (!list) return new Array(size).fill(0);
+    return list.map(function(v){ return int(10000)(v) ? v : reject(0); });
+  };
+
+  const out = freshState(), MAX = Number.MAX_VALUE;
+  ['coins', 'lifetime', 'totalEver', 'bestLifetime', 'rebirths', 'taps', 'served', 'eventsDone', 'buffUntil',
+    'streak', 'attTotal', 'lastSavedAt', 'startedAt'].forEach(function(k){ out[k] = pick(o, k, num(MAX), out[k]); });
+  out.bestStage = pick(o, 'bestStage', int(STAGES.length - 1), 0);
+  out.rep = pick(o, 'rep', num(6), out.rep);
+  out.mapDays = pick(o, 'mapDays', int(7), 0);
+  out.mapBranch = pick(o, 'mapBranch', bool, false);
+  out.hasPhoto = pick(o, 'hasPhoto', bool, false);
+  out.dayKey = pick(o, 'dayKey', day, '');
+  out.petKind = pick(o, 'petKind', oneOf(['cat', 'dog']), 'cat');
+  out.petName = text(o, 'petName', 12, '');
+  out.nick = text(o, 'nick', 16, '');
+  out.shelves = counts('shelves', SHELVES.length);
+  out.workers = counts('workers', WORKERS.length);
+  out.facils = ids('facils', FACILS);
+  out.legends = ids('legends', LEGENDS);
+  out.regulars = ids('regulars', REGULARS);
+
+  const order = pick(o, 'order', function(v){
+    return v === null || (isObj(v) && ORDERS.some(function(x){ return x.id === v.id; }) && num(MAX)(v.at));
+  }, null);
+  out.order = order && { id: order.id, at: order.at };
+  const away = pick(o, 'pendingOffline', function(v){
+    return v === null || (isObj(v) && num(MAX)(v.gain) && num(MAX)(v.ms));
+  }, null);
+  out.pendingOffline = away && { gain: away.gain, ms: away.ms };
+
+  let hall = pick(o, 'hall', Array.isArray, []);
+  if (hall.length > 12) hall = reject(hall.slice(0, 12));
+  out.hall = hall.filter(function(e){ if (isObj(e)) return true; reject(); return false; }).map(function(e){
+    return {
+      id: pick(e, 'id', num(MAX), 0),
+      name: text(e, 'name', 12, ''),
+      kind: pick(e, 'kind', oneOf(['cat', 'dog']), 'cat'),
+      photo: pick(e, 'photo', function(v){ return v === null || (typeof v === 'string' && v.length <= 1000000 && SAVE_PHOTO.test(v)); }, null),
+      title: text(e, 'title', 40, ''),
+      date: pick(e, 'date', day, ''),
+      lifetime: pick(e, 'lifetime', num(MAX), 0),
+      rebirths: pick(e, 'rebirths', num(MAX), 1),
+      frame: pick(e, 'frame', oneOf(Object.keys(FRAMES)), 'basic'),
+      isMe: pick(e, 'isMe', bool, true)
+    };
+  });
+  return out;
+}
+
 const G = {
   feverUntil: 0, feverGauge: 0, combo: 0, lastTap: 0, nextEventAt: 0, stageSeen: 0,
   migratedV3: false, lastEventAt: 0, showcaseTimer: 0, showcaseIdx: 0, showcaseLen: 1,
@@ -3337,13 +3423,7 @@ function loadState(){
     try {
       const o = JSON.parse(raw);
       if (o && o.v === 4){
-        S = Object.assign(freshState(), o);
-        if (!Array.isArray(S.shelves) || S.shelves.length !== 6) S.shelves = [0, 0, 0, 0, 0, 0];
-        if (!Array.isArray(S.workers) || S.workers.length !== 5) S.workers = [0, 0, 0, 0, 0];
-        if (!Array.isArray(S.facils)) S.facils = [];
-        if (!Array.isArray(S.legends)) S.legends = [];
-        if (!Array.isArray(S.regulars)) S.regulars = [];
-        if (!Array.isArray(S.hall)) S.hall = [];
+        S = cleanSave(o, false);
         prevAt = S.lastSavedAt || 0;
       }
     } catch(e){}
@@ -3383,8 +3463,8 @@ function loadPet(){
       if (p && p.img){
         petInfo = p;
         S.hasPhoto = true;
-        if (!S.petName && p.name) S.petName = p.name;
-        if (p.kind) S.petKind = p.kind;
+        if (!S.petName && p.name) S.petName = sanitizePetName(p.name);
+        if (p.kind) S.petKind = p.kind === 'dog' ? 'dog' : 'cat';
         const im = new Image();
         im.onload = function(){ petImgObj = im; };
         im.src = p.img;
@@ -4608,13 +4688,13 @@ function renderTitleTab(){
     '<span class="mt-spark" style="left:12%;top:18%">✦</span><span class="mt-spark" style="right:14%;top:26%;animation-delay:.6s">✦</span><span class="mt-spark" style="left:20%;bottom:16%;animation-delay:1.1s">✧</span><span class="mt-spark" style="right:22%;bottom:20%;animation-delay:.3s">✧</span>' +
     '<div class="mt-crown">👑</div>' +
     '<div class="mt-photo">' + (hasP ? '<img id="mtPhotoImg" alt="">' : '<canvas id="mtAvatar" width="264" height="264"></canvas>') + '</div>' +
-    '<div class="mt-head">' + (hasP ? t('mtHead', { name: petDisplayName(), title: titleOfCurrent() }) : t('mtEmptyHead')) + '</div>' +
+    '<div class="mt-head">' + (hasP ? t('mtHead', { name: escHtml(petDisplayName()), title: escHtml(titleOfCurrent()) }) : t('mtEmptyHead')) + '</div>' +
     '<div class="mt-sub">' + (hasP ? t('mtCrownLabel') + ' · ' + t(onlineActive() ? 'mtLocalNoteOnline' : 'mtLocalNote') : t('mtEmptySub')) + '</div>' +
     onlineTopLine() +
     '<div class="mt-stats">' +
       '<div class="mt-stat"><small>' + t('mtStatRebirths') + '</small><b>' + S.rebirths + '</b></div>' +
       '<div class="mt-stat"><small>' + t('mtStatBest') + '</small><b>' + fmtShort(Math.max(S.bestLifetime, S.lifetime)) + t('won') + '</b></div>' +
-      '<div class="mt-stat"><small>' + t('mtStatNick') + '</small><b>' + nickOf() + '</b></div>' +
+      '<div class="mt-stat"><small>' + t('mtStatNick') + '</small><b>' + escHtml(nickOf()) + '</b></div>' +
     '</div></div>' +
     '<button type="button" class="mt-cta" data-hall-act="goto-pet">' + (hasP ? t('mtCtaChange') : t('mtCtaUpload')) + '</button>' +
     '<p class="wall-note" style="text-align:center;margin-top:8px;">' + t(onlineActive() ? 'mtLocalNoteOnline' : 'mtLocalNote') + '</p>';
@@ -4681,7 +4761,7 @@ function renderShowcaseCard(){
   } else {
     const e = list[idx];
     const dots = '<div class="sc-dots">' + Array.from({ length: total }).map(function(_, i){ return '<i class="' + (i === idx ? 'on' : '') + '"></i>'; }).join('') + '</div>';
-    h = '<div class="sc-card"><div class="sc-ava">' + (e.photo ? '<img src="' + escHtml(e.photo) + '" alt="" onerror="this.style.display=&quot;none&quot;">' : e.ic) + '</div>' +
+    h = '<div class="sc-card"><div class="sc-ava">' + (e.photo ? '<img src="' + escHtml(e.photo) + '" alt="" onerror="this.style.display=&quot;none&quot;">' : escHtml(e.ic)) + '</div>' +
       '<div class="sc-name">' + escHtml(e.name) + (e.mine ? ' <small style="color:#7ff2d6;">· ' + t('scMySlot') + '</small>' : '') + '</div>' +
       '<div class="sc-title">' + escHtml(e.title) + '</div>' +
       '<div class="sc-badge">' + t('scBadge', { n: e.rebirths, m: fmtShort(e.best) }) + '</div>' +
@@ -4721,7 +4801,7 @@ function renderWall(){
     const fr = FRAMES[e.frame] || FRAMES.basic;
     h += '<button type="button" class="polaroid' + (e.mine ? ' me' : '') + '" data-hall-act="zoom" data-widx="' + i + '">' +
       (e.frame && e.frame !== 'basic' ? '<span class="frame-ribbon" aria-hidden="true">' + fr.ic + '</span>' : '') +
-      '<div class="p-ph">' + (e.photo ? '<img src="' + escHtml(e.photo) + '" alt="" onerror="this.style.display=&quot;none&quot;">' : (e.ic || '🐱')) + '</div>' +
+      '<div class="p-ph">' + (e.photo ? '<img src="' + escHtml(e.photo) + '" alt="" onerror="this.style.display=&quot;none&quot;">' : escHtml(e.ic || '🐱')) + '</div>' +
       '<div class="p-name">' + escHtml(e.name) + '</div>' +
       '<div class="p-title">' + escHtml(e.title) + '</div>' +
       '<div class="p-date">' + escHtml(e.date) + '</div></button>';
@@ -4756,7 +4836,7 @@ function openWallZoom(i){
   const eligible = S.lifetime >= REBIRTH_MIN;
   let h = '';
   if (e.photo) h += '<img src="' + escHtml(e.photo) + '" alt="" style="display:block;width:132px;height:132px;border-radius:50%;object-fit:cover;margin:0 auto 6px;border:4px solid #ffd54a;box-shadow:0 0 22px rgba(255,213,74,.5);">';
-  else h += '<div style="text-align:center;font-size:58px;line-height:1.1;">' + (e.ic || '🐱') + '</div>';
+  else h += '<div style="text-align:center;font-size:58px;line-height:1.1;">' + escHtml(e.ic || '🐱') + '</div>';
   h += '<h3>' + escHtml(e.name) + '</h3><p class="m-desc" style="color:#ffe680;font-weight:800;">' + escHtml(e.title) + '</p>' +
     '<div class="m-list" style="text-align:center;">' + fr.ic + ' ' + Lt(fr.name) + ' · ' + t('scBadge', { n: e.rebirths, m: fmtShort(e.lifetime) }) + '<br>' + escHtml(e.date) + '</div>' +
     '<div class="m-actions">';
@@ -4822,11 +4902,11 @@ function playRebirthScene(entry){
         '<div class="r-big">REBIRTH #' + pad2(n) + '</div>' +
         '<div class="r-rebirth">★ ' + t('rbTitleLabel') + ' ★</div>' +
         '<div class="r-line"></div>' +
-        '<div class="r-row"><span>' + t('rbRowDate') + '</span><b>' + entry.date + '</b></div>' +
+        '<div class="r-row"><span>' + t('rbRowDate') + '</span><b>' + escHtml(entry.date) + '</b></div>' +
         '<div class="r-row"><span>' + t('rbRowBest') + '</span><b>' + fmt(entry.lifetime) + t('won') + '</b></div>' +
         '<div class="r-row"><span>' + t('rbRowRebirth') + '</span><b>#' + pad2(n) + '</b></div>' +
-        '<div class="r-row"><span>' + t('rbRowTitle') + '</span><b>' + entry.title + '</b></div>' +
-        '<div class="r-row"><span>' + t('rbRowNick') + '</span><b>' + entry.name + '</b></div>' +
+        '<div class="r-row"><span>' + t('rbRowTitle') + '</span><b>' + escHtml(entry.title) + '</b></div>' +
+        '<div class="r-row"><span>' + t('rbRowNick') + '</span><b>' + escHtml(entry.name) + '</b></div>' +
         '<div class="r-line"></div>' +
         '<div class="r-row"><span>PERMANENT BONUS</span><b>+' + pct + '%</b></div>' +
         '<div class="stamp">' + t('rbStamp') + '</div>' +
@@ -4856,10 +4936,11 @@ function playRebirthScene(entry){
     const btnReveal = function(){ const b = $('rbBtns'); if (b) b.hidden = false; };
     const sk = $('rbSkip'); if (sk) sk.hidden = true;
     if (instant){ tt.textContent = txt; btnReveal(); return; }
-    let k = 0; tt.innerHTML = '<span class="caret"></span>';
+    const caret = document.createElement('span'); caret.className = 'caret';
+    let k = 0; tt.replaceChildren(caret);
     if (rbTypeTimer) clearInterval(rbTypeTimer);
     rbTypeTimer = setInterval(function(){
-      k++; tt.innerHTML = txt.slice(0, k) + '<span class="caret"></span>';
+      k++; tt.replaceChildren(txt.slice(0, k), caret);
       if (k >= txt.length){ clearInterval(rbTypeTimer); rbTypeTimer = 0; tt.textContent = txt; }
     }, 44);
     rbTimers.push(setTimeout(function(){ if (rbTypeTimer){ clearInterval(rbTypeTimer); rbTypeTimer = 0; } const t2 = $('rbTitle'); if (t2) t2.textContent = txt; }, 44 * txt.length + 150));
@@ -5046,6 +5127,7 @@ function encodeSave(){
 }
 function decodeSave(code){
   code = String(code || '').trim();
+  if (code.length > 8000000) throw new Error('bad');
   if (code.indexOf('NM4-') === 0) code = code.slice(4);
   const bin = atob(code);
   const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -5072,10 +5154,7 @@ function bindSettings(){
   });
   $('importBtn').addEventListener('click', function(){
     try {
-      const o = decodeSave($('saveCodeBox').value);
-      S = Object.assign(freshState(), o);
-      if (!Array.isArray(S.shelves) || S.shelves.length !== 6) S.shelves = [0, 0, 0, 0, 0, 0];
-      if (!Array.isArray(S.workers) || S.workers.length !== 5) S.workers = [0, 0, 0, 0, 0];
+      S = cleanSave(decodeSave($('saveCodeBox').value), true);   // 검증에 실패하면 S 는 바뀌지 않는다
       G.stageSeen = stageIdx();
       Scene.layout(); save(); applyStaticText();
       toast(t('importOk')); sfx.evolve();
